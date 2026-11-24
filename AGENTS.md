@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project decisions
+
+- Keep application screens in TanStack file routes and use the browser Supabase client under RLS; owner booking-block and release actions must use the specified RPCs, never direct booking-table writes, so slot safety stays enforced by the database.

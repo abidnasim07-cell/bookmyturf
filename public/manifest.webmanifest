@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "BookMyTurf — Sports Turf Marketplace",
+  "short_name": "BookMyTurf",
+  "description": "Discover local sports turfs and manage your venue.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F8FAF8",
+  "theme_color": "#16A34A",
+  "categories": ["sports", "lifestyle"],
+  "icons": [
+    {
+      "src": "/bookmyturf-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/bookmyturf-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
