@@ -31,4 +31,4 @@ use the editor.
 
 ## Project decisions
 
-- Keep application screens in TanStack file routes and use the browser Supabase client under RLS; owner booking-block and release actions must use the specified RPCs, never direct booking-table writes, so slot safety stays enforced by the database.
+- Keep screens in TanStack file routes and browser Supabase access under RLS; store roles in protected `user_roles`, and use the specified RPCs for booking blocks/releases so permissions and slot safety stay database-enforced.
