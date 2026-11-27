@@ -31,4 +31,4 @@ use the editor.
 
 ## Project decisions
 
-- Keep screens in TanStack file routes and browser Supabase access under RLS; store roles in protected `user_roles`, and use the specified RPCs for booking blocks/releases so permissions and slot safety stay database-enforced.
+- Use TanStack file routes with a pathless authenticated owner layout and root auth subscription; keep domain helpers in `src/lib`, browser Supabase access under RLS, roles in protected `user_roles`, and booking changes through named RPCs so permissions and slot safety stay database-enforced.
