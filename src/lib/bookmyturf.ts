@@ -143,7 +143,8 @@ export function shiftKolkataDate(date: string, amount: number): string {
 }
 
 export function isValidSameDayTimeRange(start: string, end: string): boolean {
-  return /^\d{2}:\d{2}$/.test(start) && /^\d{2}:\d{2}$/.test(end) && end > start;
+  const validTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+  return validTime.test(start) && validTime.test(end) && end > start;
 }
 
 export function friendlyError(error: unknown): string {
@@ -215,11 +216,11 @@ export async function fetchPublicTurfs(city = "Kolkata", sport = "All sports"): 
 }
 
 export function publicTurfsQueryOptions(city = "Kolkata", sport = "All sports") {
-  return {
+  return queryOptions({
     queryKey: ["public-turfs", city.trim().toLowerCase(), sport] as const,
     queryFn: () => fetchPublicTurfs(city, sport),
     staleTime: 30_000,
-  };
+  });
 }
 
 export async function fetchOwnerTurfs(): Promise<Turf[]> {
@@ -234,7 +235,7 @@ export async function fetchOwnerTurfs(): Promise<Turf[]> {
 }
 
 export function ownerTurfsQueryOptions() {
-  return { queryKey: ["owner-turfs"] as const, queryFn: fetchOwnerTurfs, staleTime: 20_000 };
+  return queryOptions({ queryKey: ["owner-turfs"] as const, queryFn: fetchOwnerTurfs, staleTime: 20_000 });
 }
 
 export async function fetchOwnerCourts(activeOnly = false): Promise<Court[]> {
@@ -249,11 +250,11 @@ export async function fetchOwnerCourts(activeOnly = false): Promise<Court[]> {
 }
 
 export function ownerCourtsQueryOptions(activeOnly = false) {
-  return {
+  return queryOptions({
     queryKey: ["owner-courts", activeOnly] as const,
     queryFn: () => fetchOwnerCourts(activeOnly),
     staleTime: 20_000,
-  };
+  });
 }
 
 export async function fetchTurfDetail(id: string): Promise<TurfDetail | null> {
@@ -288,7 +289,7 @@ export async function fetchTurfDetail(id: string): Promise<TurfDetail | null> {
 }
 
 export function turfDetailQueryOptions(id: string) {
-  return { queryKey: ["turf-detail", id] as const, queryFn: () => fetchTurfDetail(id) };
+  return queryOptions({ queryKey: ["turf-detail", id] as const, queryFn: () => fetchTurfDetail(id) });
 }
 
 export async function fetchCourtSetup(id: string): Promise<CourtSetup | null> {
@@ -308,7 +309,7 @@ export async function fetchCourtSetup(id: string): Promise<CourtSetup | null> {
 }
 
 export function courtSetupQueryOptions(id: string) {
-  return { queryKey: ["court-setup", id] as const, queryFn: () => fetchCourtSetup(id) };
+  return queryOptions({ queryKey: ["court-setup", id] as const, queryFn: () => fetchCourtSetup(id) });
 }
 
 export async function fetchOwnerBookings(): Promise<OwnerBooking[]> {
@@ -355,11 +356,11 @@ export async function fetchOwnerBookings(): Promise<OwnerBooking[]> {
 }
 
 export function ownerBookingsQueryOptions() {
-  return { queryKey: ["owner-bookings"] as const, queryFn: fetchOwnerBookings, staleTime: 15_000 };
+  return queryOptions({ queryKey: ["owner-bookings"] as const, queryFn: fetchOwnerBookings, staleTime: 15_000 });
 }
 
 export function slotQueryOptions(courtId: string, date: string) {
-  return {
+  return queryOptions({
     queryKey: ["court-slots", courtId, date] as const,
     queryFn: async (): Promise<Slot[]> => {
       const { data, error } = await supabase.rpc("get_slots", { p_court: courtId, p_date: date });
@@ -368,7 +369,7 @@ export function slotQueryOptions(courtId: string, date: string) {
     },
     refetchInterval: 30_000,
     refetchOnWindowFocus: "always" as const,
-  };
+  });
 }
 
 export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
@@ -434,7 +435,7 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
 }
 
 export function ownerDashboardQueryOptions() {
-  return { queryKey: ["owner-dashboard"] as const, queryFn: fetchOwnerDashboard, staleTime: 15_000 };
+  return queryOptions({ queryKey: ["owner-dashboard"] as const, queryFn: fetchOwnerDashboard, staleTime: 15_000 });
 }
 
 export async function fetchOwnerProfile(): Promise<Profile> {
@@ -445,7 +446,7 @@ export async function fetchOwnerProfile(): Promise<Profile> {
 }
 
 export function ownerProfileQueryOptions() {
-  return { queryKey: ["owner-profile"] as const, queryFn: fetchOwnerProfile };
+  return queryOptions({ queryKey: ["owner-profile"] as const, queryFn: fetchOwnerProfile });
 }
 
 export async function uploadTurfPhoto(turfId: string, file: File): Promise<string> {
