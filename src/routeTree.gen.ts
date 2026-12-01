@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TurfsIdRouteImport } from './routes/turfs.$id'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated.owner.index'
 import { Route as AuthenticatedOwnerBookingsRouteImport } from './routes/_authenticated.owner.bookings'
 import { Route as AuthenticatedOwnerCalendarRouteImport } from './routes/_authenticated.owner.calendar'
@@ -32,6 +34,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingsRoute = BookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -40,6 +47,11 @@ const LoginRoute = LoginRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TurfsIdRoute = TurfsIdRouteImport.update({
+  id: '/turfs/$id',
+  path: '/turfs/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
@@ -98,8 +110,10 @@ const AuthenticatedOwnerTurfsIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/turfs/$id': typeof TurfsIdRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -112,8 +126,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/turfs/$id': typeof TurfsIdRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -128,8 +144,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/turfs/$id': typeof TurfsIdRoute
   '/_authenticated/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/_authenticated/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/_authenticated/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -144,8 +162,10 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/bookings'
     | '/login'
     | '/signup'
+    | '/turfs/$id'
     | '/owner/bookings'
     | '/owner/calendar'
     | '/owner/profile'
@@ -158,8 +178,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/bookings'
     | '/login'
     | '/signup'
+    | '/turfs/$id'
     | '/owner/bookings'
     | '/owner/calendar'
     | '/owner/profile'
@@ -173,8 +195,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/bookings'
     | '/login'
     | '/signup'
+    | '/turfs/$id'
     | '/_authenticated/owner/bookings'
     | '/_authenticated/owner/calendar'
     | '/_authenticated/owner/profile'
@@ -189,8 +213,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  BookingsRoute: typeof BookingsRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  TurfsIdRoute: typeof TurfsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -209,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bookings': {
+      id: '/bookings'
+      path: '/bookings'
+      fullPath: '/bookings'
+      preLoaderRoute: typeof BookingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -221,6 +254,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/turfs/$id': {
+      id: '/turfs/$id'
+      path: '/turfs/$id'
+      fullPath: '/turfs/$id'
+      preLoaderRoute: typeof TurfsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/owner/': {
@@ -320,8 +360,10 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  BookingsRoute: BookingsRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  TurfsIdRoute: TurfsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

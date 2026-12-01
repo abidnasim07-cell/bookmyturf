@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CircleDot, MapPin, Search } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { MapPin, Search } from "lucide-react";
 
 import kolkataTurfImage from "@/assets/kolkata-turf-courts.png";
+import { PlayerHeader, PublicTurfList } from "@/components/bookmyturf/player-pages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -44,24 +45,7 @@ function Index() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border bg-background">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2.5" aria-label="BookMyTurf home">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <CircleDot className="size-5" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-bold">BookMyTurf</span>
-          </Link>
-          <Button asChild variant="ghost" className="hidden sm:inline-flex">
-            <Link to="/" hash="turfs">
-              Explore turfs <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
-          <Button asChild variant="outline" size="sm" className="sm:hidden">
-            <Link to="/" hash="turfs">Explore</Link>
-          </Button>
-        </div>
-      </header>
+      <PlayerHeader />
 
       <main>
         <section className="mx-auto grid max-w-7xl gap-9 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.94fr_1.06fr] lg:items-center lg:gap-12 lg:py-14">
@@ -149,15 +133,7 @@ function Index() {
               </p>
             </div>
 
-            <div className="mt-8 flex min-h-64 flex-col items-center justify-center border-t border-border px-4 py-12 text-center">
-              <span className="flex size-14 items-center justify-center rounded-full bg-accent text-primary">
-                <MapPin className="size-6" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-xl font-semibold">No turfs listed in {searchedCity} yet</h3>
-              <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-                Try another city or check back as local venues join BookMyTurf.
-              </p>
-            </div>
+            <PublicTurfList city={searchedCity} sport={searchedSport} />
           </div>
         </section>
       </main>

@@ -469,3 +469,48 @@ export async function removeTurfPhoto(publicUrl: string): Promise<void> {
   const { error } = await supabase.storage.from("turf-photos").remove([decodeURIComponent(encodedPath)]);
   if (error) throw error;
 }
+export type MyBooking = Booking & { courtName: string; turfId: string; turfName: string };
+
+export function playerSlotQueryOptions(courtId: string, date: string) {
+  return queryOptions({
+    queryKey: ["player-slots", courtId, date] as const,
+    queryFn: async (): Promise<Slot[]> => {
+      const { data, error } = await supabase.rpc("get_court_slots", { p_court: courtId, p_date: date });
+      if (error) throw new Error(friendlyError(error));
+      return data ?? [];
+    },
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: "always" as const,
+  });
+}
+
+export async function holdSlot(courtId: string, start: string, end: string): Promise<string> {
+  const { data, error } = await supabase.rpc("hold_slot", { p_court: courtId, p_start: start, p_end: end });
+  if (error) throw new Error(friendlyError(error));
+  return data;
+}
+
+export async function fetchMyBookings(): Promise<MyBooking[]> {
+  const userId = await requireUserId();
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("*, courts(name, turf_id, turfs(id, name))")
+    .eq("player_id", userId)
+    .order("start_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(({ courts, ...booking }) => ({
+    ...booking,
+    courtName: courts?.name ?? "Court",
+    turfId: courts?.turfs?.id ?? "",
+    turfName: courts?.turfs?.name ?? "Turf",
+  }));
+}
+
+export function myBookingsQueryOptions() {
+  return queryOptions({ queryKey: ["my-bookings"] as const, queryFn: fetchMyBookings, staleTime: 10_000 });
+}
+
+export async function cancelMyBooking(bookingId: string): Promise<void> {
+  const { error } = await supabase.rpc("cancel_booking", { p_booking: bookingId });
+  if (error) throw new Error(friendlyError(error));
+}

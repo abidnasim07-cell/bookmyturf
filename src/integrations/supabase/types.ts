@@ -410,6 +410,15 @@ export type Database = {
       cancel_booking: { Args: { p_booking: string }; Returns: undefined }
       confirm_booking: { Args: { p_booking: string }; Returns: undefined }
       expire_holds: { Args: never; Returns: number }
+      get_court_slots: {
+        Args: { p_court: string; p_date: string }
+        Returns: {
+          is_available: boolean
+          price: number
+          slot_end: string
+          slot_start: string
+        }[]
+      }
       get_slots: {
         Args: { p_court: string; p_date: string }
         Returns: {
