@@ -363,6 +363,7 @@ export function slotQueryOptions(courtId: string, date: string) {
   return queryOptions({
     queryKey: ["court-slots", courtId, date] as const,
     queryFn: async (): Promise<Slot[]> => {
+      if (courtId === "none") return [];
       const { data, error } = await supabase.rpc("get_slots", { p_court: courtId, p_date: date });
       if (error) throw new Error(friendlyError(error));
       return data ?? [];
@@ -459,4 +460,12 @@ export async function uploadTurfPhoto(turfId: string, file: File): Promise<strin
   });
   if (error) throw error;
   return supabase.storage.from("turf-photos").getPublicUrl(path).data.publicUrl;
+}
+
+export async function removeTurfPhoto(publicUrl: string): Promise<void> {
+  const marker = "/object/public/turf-photos/";
+  const encodedPath = publicUrl.split(marker)[1]?.split("?")[0];
+  if (!encodedPath) return;
+  const { error } = await supabase.storage.from("turf-photos").remove([decodeURIComponent(encodedPath)]);
+  if (error) throw error;
 }

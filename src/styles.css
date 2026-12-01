@@ -71,6 +71,10 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-status-online: var(--status-online);
+  --color-status-manual: var(--status-manual);
+  --color-status-held: var(--status-held);
+  --color-status-past: var(--status-past);
 }
 
 :root {
@@ -108,6 +112,10 @@
   --sidebar-border: oklch(0.9 0.018 150);
   --sidebar-ring: oklch(0.62 0.18 147);
   --shadow-soft: 0 22px 44px -28px oklch(0.22 0.03 150 / 32%);
+  --status-online: oklch(0.58 0.15 245);
+  --status-manual: oklch(0.66 0.16 50);
+  --status-held: oklch(0.72 0.14 82);
+  --status-past: oklch(0.63 0.02 250);
 }
 
 .dark {
@@ -143,6 +151,10 @@
   --sidebar-accent-foreground: oklch(0.95 0.015 145);
   --sidebar-border: oklch(1 0 0 / 12%);
   --sidebar-ring: oklch(0.7 0.17 147);
+  --status-online: oklch(0.74 0.13 245);
+  --status-manual: oklch(0.78 0.14 55);
+  --status-held: oklch(0.84 0.14 88);
+  --status-past: oklch(0.74 0.02 250);
 }
 
 @layer base {
