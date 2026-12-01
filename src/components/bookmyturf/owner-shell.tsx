@@ -15,6 +15,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { friendlyError } from "@/lib/bookmyturf";
 
+const OWNER_NAV = [
+  { to: "/owner", label: "Dashboard", exact: true },
+  { to: "/owner/turfs", label: "Turfs", exact: false },
+  { to: "/owner/calendar", label: "Calendar", exact: false },
+  { to: "/owner/bookings", label: "Bookings", exact: false },
+  { to: "/owner/profile", label: "Profile", exact: false },
+] as const;
+
 export function OwnerShell({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
   return (
@@ -52,6 +60,19 @@ export function OwnerShell({ children }: { children: ReactNode }) {
             </DropdownMenu>
           </div>
         </div>
+        <nav aria-label="Owner sections" className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-5 pb-2 sm:px-8">
+          {OWNER_NAV.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              activeOptions={{ exact: item.exact }}
+              className="shrink-0 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+              activeProps={{ className: "bg-accent text-primary", "aria-current": "page" }}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
       </header>
       <main className="mx-auto max-w-7xl px-5 py-7 pb-10 sm:px-8 sm:py-10">{children}</main>
     </div>

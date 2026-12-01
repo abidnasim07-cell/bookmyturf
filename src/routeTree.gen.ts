@@ -14,6 +14,14 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated.owner.index'
+import { Route as AuthenticatedOwnerBookingsRouteImport } from './routes/_authenticated.owner.bookings'
+import { Route as AuthenticatedOwnerCalendarRouteImport } from './routes/_authenticated.owner.calendar'
+import { Route as AuthenticatedOwnerProfileRouteImport } from './routes/_authenticated.owner.profile'
+import { Route as AuthenticatedOwnerCourtsCourtIdRouteImport } from './routes/_authenticated.owner.courts.$courtId'
+import { Route as AuthenticatedOwnerTurfsIndexRouteImport } from './routes/_authenticated.owner.turfs.index'
+import { Route as AuthenticatedOwnerTurfsNewRouteImport } from './routes/_authenticated.owner.turfs.new'
+import { Route as AuthenticatedOwnerTurfsIdIndexRouteImport } from './routes/_authenticated.owner.turfs.$id.index'
+import { Route as AuthenticatedOwnerTurfsIdEditRouteImport } from './routes/_authenticated.owner.turfs.$id.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,18 +47,82 @@ const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
   path: '/owner/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedOwnerBookingsRoute =
+  AuthenticatedOwnerBookingsRouteImport.update({
+    id: '/owner/bookings',
+    path: '/owner/bookings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerCalendarRoute =
+  AuthenticatedOwnerCalendarRouteImport.update({
+    id: '/owner/calendar',
+    path: '/owner/calendar',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerProfileRoute =
+  AuthenticatedOwnerProfileRouteImport.update({
+    id: '/owner/profile',
+    path: '/owner/profile',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerCourtsCourtIdRoute =
+  AuthenticatedOwnerCourtsCourtIdRouteImport.update({
+    id: '/owner/courts/$courtId',
+    path: '/owner/courts/$courtId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerTurfsIndexRoute =
+  AuthenticatedOwnerTurfsIndexRouteImport.update({
+    id: '/owner/turfs/',
+    path: '/owner/turfs/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerTurfsNewRoute =
+  AuthenticatedOwnerTurfsNewRouteImport.update({
+    id: '/owner/turfs/new',
+    path: '/owner/turfs/new',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerTurfsIdIndexRoute =
+  AuthenticatedOwnerTurfsIdIndexRouteImport.update({
+    id: '/owner/turfs/$id/',
+    path: '/owner/turfs/$id/',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedOwnerTurfsIdEditRoute =
+  AuthenticatedOwnerTurfsIdEditRouteImport.update({
+    id: '/owner/turfs/$id/edit',
+    path: '/owner/turfs/$id/edit',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
+  '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
+  '/owner/profile': typeof AuthenticatedOwnerProfileRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/owner/courts/$courtId': typeof AuthenticatedOwnerCourtsCourtIdRoute
+  '/owner/turfs/new': typeof AuthenticatedOwnerTurfsNewRoute
+  '/owner/turfs/': typeof AuthenticatedOwnerTurfsIndexRoute
+  '/owner/turfs/$id/edit': typeof AuthenticatedOwnerTurfsIdEditRoute
+  '/owner/turfs/$id/': typeof AuthenticatedOwnerTurfsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
+  '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
+  '/owner/profile': typeof AuthenticatedOwnerProfileRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
+  '/owner/courts/$courtId': typeof AuthenticatedOwnerCourtsCourtIdRoute
+  '/owner/turfs/new': typeof AuthenticatedOwnerTurfsNewRoute
+  '/owner/turfs': typeof AuthenticatedOwnerTurfsIndexRoute
+  '/owner/turfs/$id/edit': typeof AuthenticatedOwnerTurfsIdEditRoute
+  '/owner/turfs/$id': typeof AuthenticatedOwnerTurfsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,20 +130,60 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/_authenticated/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
+  '/_authenticated/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
+  '/_authenticated/owner/profile': typeof AuthenticatedOwnerProfileRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/_authenticated/owner/courts/$courtId': typeof AuthenticatedOwnerCourtsCourtIdRoute
+  '/_authenticated/owner/turfs/new': typeof AuthenticatedOwnerTurfsNewRoute
+  '/_authenticated/owner/turfs/': typeof AuthenticatedOwnerTurfsIndexRoute
+  '/_authenticated/owner/turfs/$id/edit': typeof AuthenticatedOwnerTurfsIdEditRoute
+  '/_authenticated/owner/turfs/$id/': typeof AuthenticatedOwnerTurfsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/signup' | '/owner/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/owner/bookings'
+    | '/owner/calendar'
+    | '/owner/profile'
+    | '/owner/'
+    | '/owner/courts/$courtId'
+    | '/owner/turfs/new'
+    | '/owner/turfs/'
+    | '/owner/turfs/$id/edit'
+    | '/owner/turfs/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/signup' | '/owner'
+  to:
+    | '/'
+    | '/login'
+    | '/signup'
+    | '/owner/bookings'
+    | '/owner/calendar'
+    | '/owner/profile'
+    | '/owner'
+    | '/owner/courts/$courtId'
+    | '/owner/turfs/new'
+    | '/owner/turfs'
+    | '/owner/turfs/$id/edit'
+    | '/owner/turfs/$id'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/login'
     | '/signup'
+    | '/_authenticated/owner/bookings'
+    | '/_authenticated/owner/calendar'
+    | '/_authenticated/owner/profile'
     | '/_authenticated/owner/'
+    | '/_authenticated/owner/courts/$courtId'
+    | '/_authenticated/owner/turfs/new'
+    | '/_authenticated/owner/turfs/'
+    | '/_authenticated/owner/turfs/$id/edit'
+    | '/_authenticated/owner/turfs/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,15 +230,87 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/owner/bookings': {
+      id: '/_authenticated/owner/bookings'
+      path: '/owner/bookings'
+      fullPath: '/owner/bookings'
+      preLoaderRoute: typeof AuthenticatedOwnerBookingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/calendar': {
+      id: '/_authenticated/owner/calendar'
+      path: '/owner/calendar'
+      fullPath: '/owner/calendar'
+      preLoaderRoute: typeof AuthenticatedOwnerCalendarRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/profile': {
+      id: '/_authenticated/owner/profile'
+      path: '/owner/profile'
+      fullPath: '/owner/profile'
+      preLoaderRoute: typeof AuthenticatedOwnerProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/courts/$courtId': {
+      id: '/_authenticated/owner/courts/$courtId'
+      path: '/owner/courts/$courtId'
+      fullPath: '/owner/courts/$courtId'
+      preLoaderRoute: typeof AuthenticatedOwnerCourtsCourtIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/turfs/': {
+      id: '/_authenticated/owner/turfs/'
+      path: '/owner/turfs'
+      fullPath: '/owner/turfs/'
+      preLoaderRoute: typeof AuthenticatedOwnerTurfsIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/turfs/new': {
+      id: '/_authenticated/owner/turfs/new'
+      path: '/owner/turfs/new'
+      fullPath: '/owner/turfs/new'
+      preLoaderRoute: typeof AuthenticatedOwnerTurfsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/turfs/$id/': {
+      id: '/_authenticated/owner/turfs/$id/'
+      path: '/owner/turfs/$id'
+      fullPath: '/owner/turfs/$id/'
+      preLoaderRoute: typeof AuthenticatedOwnerTurfsIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/owner/turfs/$id/edit': {
+      id: '/_authenticated/owner/turfs/$id/edit'
+      path: '/owner/turfs/$id/edit'
+      fullPath: '/owner/turfs/$id/edit'
+      preLoaderRoute: typeof AuthenticatedOwnerTurfsIdEditRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedOwnerBookingsRoute: typeof AuthenticatedOwnerBookingsRoute
+  AuthenticatedOwnerCalendarRoute: typeof AuthenticatedOwnerCalendarRoute
+  AuthenticatedOwnerProfileRoute: typeof AuthenticatedOwnerProfileRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
+  AuthenticatedOwnerCourtsCourtIdRoute: typeof AuthenticatedOwnerCourtsCourtIdRoute
+  AuthenticatedOwnerTurfsNewRoute: typeof AuthenticatedOwnerTurfsNewRoute
+  AuthenticatedOwnerTurfsIndexRoute: typeof AuthenticatedOwnerTurfsIndexRoute
+  AuthenticatedOwnerTurfsIdEditRoute: typeof AuthenticatedOwnerTurfsIdEditRoute
+  AuthenticatedOwnerTurfsIdIndexRoute: typeof AuthenticatedOwnerTurfsIdIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedOwnerBookingsRoute: AuthenticatedOwnerBookingsRoute,
+  AuthenticatedOwnerCalendarRoute: AuthenticatedOwnerCalendarRoute,
+  AuthenticatedOwnerProfileRoute: AuthenticatedOwnerProfileRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
+  AuthenticatedOwnerCourtsCourtIdRoute: AuthenticatedOwnerCourtsCourtIdRoute,
+  AuthenticatedOwnerTurfsNewRoute: AuthenticatedOwnerTurfsNewRoute,
+  AuthenticatedOwnerTurfsIndexRoute: AuthenticatedOwnerTurfsIndexRoute,
+  AuthenticatedOwnerTurfsIdEditRoute: AuthenticatedOwnerTurfsIdEditRoute,
+  AuthenticatedOwnerTurfsIdIndexRoute: AuthenticatedOwnerTurfsIdIndexRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

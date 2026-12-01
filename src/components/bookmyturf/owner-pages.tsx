@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { keepPreviousData, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -483,7 +483,7 @@ export function CourtSetupPage({ courtId }: { courtId: string }) {
   const [priority, setPriority] = useState("0");
   const [ruleMessage, setRuleMessage] = useState("");
   const [previewDate, setPreviewDate] = useState(todayInKolkata());
-  const { data: slots } = useSuspenseQuery({ ...slotQueryOptions(courtId, previewDate), placeholderData: keepPreviousData });
+  const { data: slots = [] } = useQuery({ ...slotQueryOptions(courtId, previewDate), placeholderData: keepPreviousData });
 
   if (!data) return <p>Court not found.</p>;
 
@@ -694,7 +694,7 @@ export function OwnerCalendarPage() {
   const [notes, setNotes] = useState("");
   const [extend, setExtend] = useState("1");
   const [sheetMessage, setSheetMessage] = useState("");
-  const { data: slots } = useSuspenseQuery({ ...slotQueryOptions(activeCourtId, date), placeholderData: keepPreviousData });
+  const { data: slots = [] } = useQuery({ ...slotQueryOptions(activeCourtId, date), placeholderData: keepPreviousData });
 
   const resetSheet = (open: boolean) => {
     if (open) return;

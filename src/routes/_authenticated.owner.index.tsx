@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { CalendarDays, CircleDollarSign, Clock3, Percent } from "lucide-react";
 
 import { Card } from "@/components/ui/card";
-import { formatInr, formatKolkataDate, ownerDashboardQueryOptions } from "@/lib/bookmyturf";
+import { formatInr, formatKolkataDate, ownerDashboardQueryOptions, friendlyError } from "@/lib/bookmyturf";
 
 export const Route = createFileRoute("/_authenticated/owner/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(ownerDashboardQueryOptions()),
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/owner/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  errorComponent: ({ error }) => <p role="alert" className="p-6 text-destructive">{error.message}</p>,
+  errorComponent: ({ error }) => <p role="alert" className="p-6 text-destructive">{friendlyError(error)}</p>,
   notFoundComponent: () => <p className="p-6">Owner dashboard not found.</p>,
   component: OwnerDashboard,
 });
