@@ -3,12 +3,30 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Check, Copy, MapPin, Search, Trophy } from "lucide-react";
 import { toast } from "sonner";
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-export const HOME_SPORTS = ["All sports", "Football", "Cricket", "Pickleball", "Badminton", "Tennis"] as const;
+export const HOME_SPORTS = [
+  "All sports",
+  "Football",
+  "Cricket",
+  "Pickleball",
+  "Badminton",
+  "Tennis",
+] as const;
 
 export type TurfFilter = "all" | "under-1000" | "floodlights" | "parking";
 
@@ -27,7 +45,13 @@ type SearchBarProps = {
   onSearch: () => void;
 };
 
-export function HomeSearchBar({ city, sport, onCityChange, onSportChange, onSearch }: SearchBarProps) {
+export function HomeSearchBar({
+  city,
+  sport,
+  onCityChange,
+  onSportChange,
+  onSearch,
+}: SearchBarProps) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSearch();
@@ -70,7 +94,9 @@ export function HomeSearchBar({ city, sport, onCityChange, onSportChange, onSear
             </SelectTrigger>
             <SelectContent>
               {HOME_SPORTS.map((item) => (
-                <SelectItem key={item} value={item}>{item}</SelectItem>
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -90,7 +116,13 @@ export function HomeSearchBar({ city, sport, onCityChange, onSportChange, onSear
   );
 }
 
-export function FilterChips({ value, onChange }: { value: TurfFilter; onChange: (value: TurfFilter) => void }) {
+export function FilterChips({
+  value,
+  onChange,
+}: {
+  value: TurfFilter;
+  onChange: (value: TurfFilter) => void;
+}) {
   return (
     <div role="group" aria-label="Filter turfs" className="flex flex-wrap gap-2">
       {TURF_FILTERS.map((item) => {
@@ -141,9 +173,7 @@ export function PromoBanner() {
         </div>
         <div className="md:border-l md:border-lime-foreground/20 md:pl-10">
           <p className="text-4xl font-bold">20% off</p>
-          <p className="mt-1 text-sm">
-            your first booking. Save up to ₹300.
-          </p>
+          <p className="mt-1 text-sm">your first booking. Save up to ₹300.</p>
           <button
             type="button"
             onClick={() => void copy()}
@@ -151,7 +181,11 @@ export function PromoBanner() {
             aria-label="Copy code PLAY20"
           >
             Use PLAY20
-            {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+            {copied ? (
+              <Check className="size-4" aria-hidden="true" />
+            ) : (
+              <Copy className="size-4" aria-hidden="true" />
+            )}
           </button>
         </div>
         <div>
@@ -211,7 +245,9 @@ export function FaqSection() {
               <AccordionTrigger className="py-4 text-left text-base font-semibold hover:no-underline">
                 {item.q}
               </AccordionTrigger>
-              <AccordionContent className="text-sm leading-6 text-muted-foreground">{item.a}</AccordionContent>
+              <AccordionContent className="text-sm leading-6 text-muted-foreground">
+                {item.a}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
@@ -234,15 +270,31 @@ export function SiteFooter() {
         <nav aria-label="Discover">
           <h2 className="text-sm font-semibold">Discover</h2>
           <ul className="mt-4 space-y-3 text-sm text-forest-foreground/75">
-            <li><Link to="/" hash="turfs" className="hover:text-forest-foreground">Find a turf</Link></li>
-            <li><Link to="/bookings" className="hover:text-forest-foreground">My bookings</Link></li>
+            <li>
+              <Link to="/" hash="turfs" className="hover:text-forest-foreground">
+                Find a turf
+              </Link>
+            </li>
+            <li>
+              <Link to="/bookings" className="hover:text-forest-foreground">
+                My bookings
+              </Link>
+            </li>
           </ul>
         </nav>
         <nav aria-label="For turf owners">
           <h2 className="text-sm font-semibold">For turf owners</h2>
           <ul className="mt-4 space-y-3 text-sm text-forest-foreground/75">
-            <li><Link to="/signup" className="hover:text-forest-foreground">List your turf</Link></li>
-            <li><Link to="/login" className="hover:text-forest-foreground">Owner log in</Link></li>
+            <li>
+              <Link to="/signup" className="hover:text-forest-foreground">
+                List your turf
+              </Link>
+            </li>
+            <li>
+              <Link to="/login" className="hover:text-forest-foreground">
+                Owner log in
+              </Link>
+            </li>
           </ul>
         </nav>
       </div>

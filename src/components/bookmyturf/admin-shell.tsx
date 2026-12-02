@@ -1,6 +1,14 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, MapPin, ClipboardList, ScrollText, ShieldCheck, Users } from "lucide-react";
+import {
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  ClipboardList,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
@@ -19,7 +27,8 @@ const ADMIN_NAV = [
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
-  const handleSignOut = () => void signOut().catch((error: unknown) => toast.error(friendlyError(error)));
+  const handleSignOut = () =>
+    void signOut().catch((error: unknown) => toast.error(friendlyError(error)));
 
   // Admin sessions end after 15 minutes without any activity.
   useEffect(() => {

@@ -8,8 +8,8 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
-import { inject } from "@vercel/analytics";
+import { type ReactNode, useEffect } from "react";
+import { Analytics } from "@vercel/analytics/react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/components/bookmyturf/auth-provider";
@@ -87,7 +87,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#16A34A" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { property: "og:title", content: "BookMyTurf" },
-      { property: "og:description", content: "Find sports turfs and manage your venue with BookMyTurf." },
+      {
+        property: "og:description",
+        content: "Find sports turfs and manage your venue with BookMyTurf.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -125,16 +128,8 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-let vercelAnalyticsInjected = false;
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
-  useEffect(() => {
-    if (vercelAnalyticsInjected) return;
-    vercelAnalyticsInjected = true;
-    inject();
-  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -142,6 +137,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         <Outlet />
         <Toaster position="top-center" richColors />
+        <Analytics />
       </AuthProvider>
     </QueryClientProvider>
   );

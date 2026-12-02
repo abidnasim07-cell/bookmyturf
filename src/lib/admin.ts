@@ -33,13 +33,20 @@ export async function fetchAdminOverview(): Promise<AdminOverview> {
 }
 
 export async function fetchAdminTurfs(status: string | null): Promise<AdminTurf[]> {
-  const { data, error } = await supabase.rpc("admin_list_turfs", status ? { p_status: status } : {});
+  const { data, error } = await supabase.rpc(
+    "admin_list_turfs",
+    status ? { p_status: status } : {},
+  );
   if (error) throw new Error(friendlyError(error));
   return data ?? [];
 }
 
 export async function setTurfStatus(turf: string, status: TurfStatus, note: string): Promise<void> {
-  const { error } = await supabase.rpc("admin_set_turf_status", { p_turf: turf, p_status: status, p_note: note });
+  const { error } = await supabase.rpc("admin_set_turf_status", {
+    p_turf: turf,
+    p_status: status,
+    p_note: note,
+  });
   if (error) throw new Error(friendlyError(error));
 }
 
@@ -56,7 +63,10 @@ export async function fetchAdminBookings(filters: AdminBookingFilters): Promise<
 }
 
 export async function cancelBookingAsAdmin(booking: string, reason: string): Promise<void> {
-  const { error } = await supabase.rpc("admin_cancel_booking", { p_booking: booking, p_reason: reason });
+  const { error } = await supabase.rpc("admin_cancel_booking", {
+    p_booking: booking,
+    p_reason: reason,
+  });
   if (error) throw new Error(friendlyError(error));
 }
 
@@ -73,16 +83,29 @@ export async function fetchAdminAudit(): Promise<AdminAuditEntry[]> {
 }
 
 export const adminOverviewQueryOptions = () =>
-  queryOptions({ queryKey: ["admin", "overview"] as const, queryFn: fetchAdminOverview, staleTime: 15_000 });
+  queryOptions({
+    queryKey: ["admin", "overview"] as const,
+    queryFn: fetchAdminOverview,
+    staleTime: 15_000,
+  });
 
 export const adminTurfsQueryOptions = (status: string | null) =>
-  queryOptions({ queryKey: ["admin", "turfs", status] as const, queryFn: () => fetchAdminTurfs(status) });
+  queryOptions({
+    queryKey: ["admin", "turfs", status] as const,
+    queryFn: () => fetchAdminTurfs(status),
+  });
 
 export const adminBookingsQueryOptions = (filters: AdminBookingFilters) =>
-  queryOptions({ queryKey: ["admin", "bookings", filters] as const, queryFn: () => fetchAdminBookings(filters) });
+  queryOptions({
+    queryKey: ["admin", "bookings", filters] as const,
+    queryFn: () => fetchAdminBookings(filters),
+  });
 
 export const adminUsersQueryOptions = (role: string | null) =>
-  queryOptions({ queryKey: ["admin", "users", role] as const, queryFn: () => fetchAdminUsers(role) });
+  queryOptions({
+    queryKey: ["admin", "users", role] as const,
+    queryFn: () => fetchAdminUsers(role),
+  });
 
 export const adminAuditQueryOptions = () =>
   queryOptions({ queryKey: ["admin", "audit"] as const, queryFn: fetchAdminAudit });

@@ -10,6 +10,10 @@ export const Route = createFileRoute("/_authenticated/owner/turfs/")({
       context.queryClient.ensureQueryData(ownerCourtsQueryOptions()),
     ]),
   head: () => ({ meta: [{ title: "My turfs | BookMyTurf" }] }),
-  errorComponent: ({ error }) => <p role="alert" className="p-6 text-destructive">{friendlyError(error)}</p>,
+  errorComponent: ({ error }) => (
+    <p role="alert" className="p-6 text-destructive">
+      {friendlyError(error)}
+    </p>
+  ),
   component: OwnerTurfsPage,
 });

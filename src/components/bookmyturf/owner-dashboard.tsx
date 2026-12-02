@@ -18,8 +18,10 @@ const IST_OFFSET_MS = 19_800_000;
 const HOUR_WIDTH_REM = 5.5;
 const LABEL_MAX_REM = 9;
 
-const floorHour = (ms: number) => Math.floor((ms + IST_OFFSET_MS) / HOUR_MS) * HOUR_MS - IST_OFFSET_MS;
-const ceilHour = (ms: number) => Math.ceil((ms + IST_OFFSET_MS) / HOUR_MS) * HOUR_MS - IST_OFFSET_MS;
+const floorHour = (ms: number) =>
+  Math.floor((ms + IST_OFFSET_MS) / HOUR_MS) * HOUR_MS - IST_OFFSET_MS;
+const ceilHour = (ms: number) =>
+  Math.ceil((ms + IST_OFFSET_MS) / HOUR_MS) * HOUR_MS - IST_OFFSET_MS;
 const hourLabel = (ms: number) => formatKolkataTime(new Date(ms)).replace(":00 ", " ");
 
 const STATE_STYLE: Record<BoardState, string> = {
@@ -47,10 +49,13 @@ function TodayBoard({ board }: { board: CourtBoard[] }) {
     const marker = box?.querySelector<HTMLElement>("[data-now]");
     if (!box || !marker || didScroll.current) return;
     didScroll.current = true;
-    const offset = marker.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft;
+    const offset =
+      marker.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft;
     box.scrollLeft = Math.max(0, offset - box.clientWidth * 0.4);
   });
-  const starts = board.flatMap((court) => court.slots.map((slot) => new Date(slot.start).getTime()));
+  const starts = board.flatMap((court) =>
+    court.slots.map((slot) => new Date(slot.start).getTime()),
+  );
   const ends = board.flatMap((court) => court.slots.map((slot) => new Date(slot.end).getTime()));
   if (!starts.length) {
     return (
@@ -67,7 +72,9 @@ function TodayBoard({ board }: { board: CourtBoard[] }) {
   const now = Date.now();
   const nowPct = now >= from && now <= to ? pct(now) : null;
   const labelEvery = hours > 12 ? 2 : 1;
-  const ticks = Array.from({ length: hours }, (_, index) => from + index * HOUR_MS).filter((_, index) => index % labelEvery === 0);
+  const ticks = Array.from({ length: hours }, (_, index) => from + index * HOUR_MS).filter(
+    (_, index) => index % labelEvery === 0,
+  );
 
   return (
     <div>
@@ -77,7 +84,11 @@ function TodayBoard({ board }: { board: CourtBoard[] }) {
             <div className="sticky left-0 z-10 bg-card" />
             <div className="relative h-9" aria-hidden="true">
               {ticks.map((tick) => (
-                <span key={tick} className="tabular absolute top-2.5 pl-1.5 text-xs text-muted-foreground" style={{ left: `${pct(tick)}%` }}>
+                <span
+                  key={tick}
+                  className="tabular absolute top-2.5 pl-1.5 text-xs text-muted-foreground"
+                  style={{ left: `${pct(tick)}%` }}
+                >
                   {hourLabel(tick)}
                 </span>
               ))}
@@ -105,7 +116,10 @@ function TodayBoard({ board }: { board: CourtBoard[] }) {
                     <li
                       key={slot.start}
                       className={`absolute inset-y-1.5 overflow-hidden rounded-md border px-2 py-1 text-[11px] leading-tight ${STATE_STYLE[slot.state]}`}
-                      style={{ left: `calc(${pct(start)}% + 1px)`, width: `calc(${pct(end) - pct(start)}% - 2px)` }}
+                      style={{
+                        left: `calc(${pct(start)}% + 1px)`,
+                        width: `calc(${pct(end) - pct(start)}% - 2px)`,
+                      }}
                     >
                       <p className="truncate font-semibold">{slot.label}</p>
                       <p className="tabular truncate opacity-80">{formatKolkataTime(slot.start)}</p>
@@ -127,10 +141,16 @@ function TodayBoard({ board }: { board: CourtBoard[] }) {
           ))}
         </div>
       </div>
-      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground" aria-label="Board colours">
+      <ul
+        className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-muted-foreground"
+        aria-label="Board colours"
+      >
         {LEGEND.map((item) => (
           <li key={item.state} className="flex items-center gap-2">
-            <span className={`size-3 rounded-sm border ${STATE_STYLE[item.state]}`} aria-hidden="true" />
+            <span
+              className={`size-3 rounded-sm border ${STATE_STYLE[item.state]}`}
+              aria-hidden="true"
+            />
             {item.label}
           </li>
         ))}
@@ -163,7 +183,11 @@ function WeekBars({ week }: { week: DashboardSummary["weeklyBookings"] }) {
             className={`w-full rounded-t-md ${item.day === today ? "bg-primary" : "bg-primary/30"}`}
             style={{ height: `${Math.max(4, Math.round((item.count / max) * 64))}px` }}
           />
-          <span className={`text-xs ${item.day === today ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{item.day}</span>
+          <span
+            className={`text-xs ${item.day === today ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+          >
+            {item.day}
+          </span>
         </li>
       ))}
     </ol>
@@ -177,7 +201,9 @@ export function OwnerDashboardView({ data }: { data: DashboardSummary }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Today</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{formatKolkataDate(new Date(), "EEEE, d MMMM")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {formatKolkataDate(new Date(), "EEEE, d MMMM")}
+          </p>
         </div>
         {hasCourts && (
           <Button asChild>
@@ -193,7 +219,8 @@ export function OwnerDashboardView({ data }: { data: DashboardSummary }) {
         <section className="rounded-2xl border border-dashed border-border px-6 py-12 text-center">
           <h2 className="text-xl font-semibold">Add your first turf</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-            Add your venue, courts, opening hours and prices. Today’s slots appear here once a court is open.
+            Add your venue, courts, opening hours and prices. Today’s slots appear here once a court
+            is open.
           </p>
           <Button asChild className="mt-5">
             <Link to="/owner/turfs/new">
@@ -217,7 +244,11 @@ export function OwnerDashboardView({ data }: { data: DashboardSummary }) {
       )}
 
       <dl className="grid grid-cols-2 gap-x-6 gap-y-6 border-y border-border py-6 sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-border">
-        <Figure label="Slots booked" value={String(data.bookedSlots)} note={`of ${data.totalSlots}`} />
+        <Figure
+          label="Slots booked"
+          value={String(data.bookedSlots)}
+          note={`of ${data.totalSlots}`}
+        />
         <Figure label="Occupancy" value={`${data.occupancy}%`} />
         <Figure label="Advance collected" value={formatInr(data.advanceToday)} />
         <Figure label="Due at the turf" value={formatInr(data.balanceToday)} />
@@ -242,8 +273,12 @@ export function OwnerDashboardView({ data }: { data: DashboardSummary }) {
                     </p>
                   </div>
                   <p className="tabular shrink-0 text-right text-sm">
-                    <span className="block font-semibold">{formatKolkataTime(booking.start_at)}</span>
-                    <span className="block text-muted-foreground">{formatKolkataDate(booking.start_at)}</span>
+                    <span className="block font-semibold">
+                      {formatKolkataTime(booking.start_at)}
+                    </span>
+                    <span className="block text-muted-foreground">
+                      {formatKolkataDate(booking.start_at)}
+                    </span>
                   </p>
                 </li>
               ))}
@@ -270,7 +305,9 @@ export function OwnerDashboardView({ data }: { data: DashboardSummary }) {
               <dd className="tabular mt-1 text-xl font-bold">{formatInr(data.earningsMonth)}</dd>
             </div>
           </dl>
-          <p className="mt-2 text-xs text-muted-foreground">Advance payments after platform commission.</p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Advance payments after platform commission.
+          </p>
         </section>
       </div>
     </div>

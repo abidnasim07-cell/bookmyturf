@@ -9,14 +9,24 @@ export const Route = createFileRoute("/_authenticated/owner/")({
   head: () => ({
     meta: [
       { title: "Today | BookMyTurf owner" },
-      { name: "description", content: "See today’s slots, bookings, occupancy and earnings for your turfs." },
+      {
+        name: "description",
+        content: "See today’s slots, bookings, occupancy and earnings for your turfs.",
+      },
       { property: "og:title", content: "Today | BookMyTurf owner" },
-      { property: "og:description", content: "See today’s slots, bookings, occupancy and earnings for your turfs." },
+      {
+        property: "og:description",
+        content: "See today’s slots, bookings, occupancy and earnings for your turfs.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  errorComponent: ({ error }) => <p role="alert" className="p-6 text-destructive">{friendlyError(error)}</p>,
+  errorComponent: ({ error }) => (
+    <p role="alert" className="p-6 text-destructive">
+      {friendlyError(error)}
+    </p>
+  ),
   notFoundComponent: () => <p className="p-6">Owner dashboard not found.</p>,
   component: OwnerDashboard,
 });

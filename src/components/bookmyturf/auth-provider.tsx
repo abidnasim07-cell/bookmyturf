@@ -45,7 +45,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Apply the role chosen at signup now that the person is signed in.
       const wanted: unknown = data.user.user_metadata?.["role"];
       if (wanted === "player" || wanted === "owner") {
-        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", { p_role: wanted });
+        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", {
+          p_role: wanted,
+        });
         if (!grantError) assignedRole = granted;
       }
     }

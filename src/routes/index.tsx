@@ -56,7 +56,10 @@ function Index() {
   const [filter, setFilter] = useState<TurfFilter>("all");
 
   const { data, isPending, error } = useQuery(publicTurfsQueryOptions(searchedCity, searchedSport));
-  const visible = useMemo(() => data?.filter((listing) => matchesFilter(listing, filter)), [data, filter]);
+  const visible = useMemo(
+    () => data?.filter((listing) => matchesFilter(listing, filter)),
+    [data, filter],
+  );
 
   const handleSearch = () => {
     const nextCity = city.trim() || "Kolkata";
@@ -85,10 +88,16 @@ function Index() {
           </div>
         </section>
 
-        <section id="turfs" aria-labelledby="turfs-title" className="scroll-mt-4 bg-mist px-5 pb-10 sm:px-8">
+        <section
+          id="turfs"
+          aria-labelledby="turfs-title"
+          className="scroll-mt-4 bg-mist px-5 pb-10 sm:px-8"
+        >
           <div className="mx-auto max-w-7xl">
             <div className="flex flex-col gap-3 pb-5 pt-2 sm:flex-row sm:items-center sm:justify-between">
-              <h2 id="turfs-title" className="sr-only">Turfs near {searchedCity}</h2>
+              <h2 id="turfs-title" className="sr-only">
+                Turfs near {searchedCity}
+              </h2>
               <FilterChips value={filter} onChange={setFilter} />
               {!isPending && !error && (
                 <p className="text-sm text-muted-foreground" aria-live="polite">
