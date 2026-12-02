@@ -474,7 +474,7 @@ export type Database = {
       booking_source: "online" | "walk_in" | "phone" | "other"
       booking_status: "held" | "confirmed" | "blocked" | "cancelled"
       payout_status: "pending" | "paid" | "failed"
-      turf_status: "approved" | "hidden"
+      turf_status: "approved" | "hidden" | "pending" | "rejected"
       user_role: "player" | "owner" | "admin"
     }
     CompositeTypes: {
@@ -606,7 +606,7 @@ export const Constants = {
       booking_source: ["online", "walk_in", "phone", "other"],
       booking_status: ["held", "confirmed", "blocked", "cancelled"],
       payout_status: ["pending", "paid", "failed"],
-      turf_status: ["approved", "hidden"],
+      turf_status: ["approved", "hidden", "pending", "rejected"],
       user_role: ["player", "owner", "admin"],
     },
   },
