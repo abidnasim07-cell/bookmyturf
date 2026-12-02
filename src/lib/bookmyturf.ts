@@ -188,6 +188,7 @@ export function friendlyError(error: unknown): string {
   const normalized = raw.toLowerCase();
   if (raw.includes("SLOT_TAKEN")) return "Someone just took this slot. The calendar has been refreshed.";
   if (raw.includes("INVALID_SLOT")) return "That time is no longer valid. Choose another slot.";
+  if (raw.includes("TOO_MANY_HOLDS")) return "You already have 3 slots on hold. Cancel one in My bookings or wait for it to expire.";
   if (raw.includes("NOT_YOUR_COURT")) return "You do not have access to this court.";
   if (raw.includes("NOT_ALLOWED")) return "This action is not allowed for your account.";
   if (raw.includes("LOGIN_REQUIRED")) return "Please sign in and try again.";
@@ -531,10 +532,20 @@ export function playerSlotQueryOptions(courtId: string, date: string) {
   });
 }
 
-export async function holdSlot(courtId: string, start: string, end: string): Promise<string> {
+/**
+ * Holds one slot. The price is always decided by the database (never sent from the browser);
+ * the amount it charged is read back so the page can warn if it differs from what was shown.
+ */
+export async function holdSlot(courtId: string, start: string, end: string): Promise<{ id: string; total: number }> {
   const { data, error } = await supabase.rpc("hold_slot", { p_court: courtId, p_start: start, p_end: end });
   if (error) throw new Error(friendlyError(error));
-  return data;
+  const { data: booking, error: readError } = await supabase
+    .from("bookings")
+    .select("total_amount")
+    .eq("id", data)
+    .single();
+  if (readError) throw new Error(friendlyError(readError));
+  return { id: data, total: Number(booking.total_amount) };
 }
 
 export async function fetchMyBookings(): Promise<MyBooking[]> {

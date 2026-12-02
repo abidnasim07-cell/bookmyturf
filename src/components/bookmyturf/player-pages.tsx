@@ -219,8 +219,12 @@ export function TurfPublicPage({ id }: { id: string }) {
 
   const hold = useMutation({
     mutationFn: (slot: Slot) => holdSlot(court!.id, slot.slot_start, slot.slot_end),
-    onSuccess: async () => {
-      toast.success("Slot held for 10 minutes.");
+    onSuccess: async (result, slot) => {
+      if (slot.price !== null && result.total !== slot.price) {
+        toast.warning(`The price for this slot is now ${formatInr(result.total)}. Check My bookings before you continue.`);
+      } else {
+        toast.success("Slot held for 10 minutes.");
+      }
       setSelected(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["player-slots"] }),
@@ -396,6 +400,11 @@ export function TurfPublicPage({ id }: { id: string }) {
   );
 }
 
+function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
 function bookingStatusLabel(booking: MyBooking, now: number): { label: string; className: string } {
   if (booking.status === "held") {
     const expired = booking.hold_expires_at ? new Date(booking.hold_expires_at).getTime() <= now : false;
@@ -411,7 +420,23 @@ export function MyBookingsPage() {
   const { data: bookings, isPending, error } = useQuery(myBookingsQueryOptions());
   const queryClient = useQueryClient();
   const [cancelling, setCancelling] = useState<MyBooking | null>(null);
-  const now = Date.now();
+  const [now, setNow] = useState(() => Date.now());
+  const hasActiveHold = Boolean(
+    bookings?.some((item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() > now),
+  );
+  useEffect(() => {
+    if (!hasActiveHold) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [hasActiveHold]);
+  useEffect(() => {
+    // When a hold runs out, reload so the list and the slot calendar match the database.
+    if (!bookings) return;
+    const stale = bookings.some(
+      (item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() <= now,
+    );
+    if (stale) void queryClient.invalidateQueries({ queryKey: ["player-slots"] });
+  }, [bookings, now, queryClient]);
 
   const cancel = useMutation({
     mutationFn: (booking: MyBooking) => cancelMyBooking(booking.id),
@@ -466,7 +491,7 @@ export function MyBookingsPage() {
                     {activeHold && booking.hold_expires_at && (
                       <p className="flex items-center gap-1.5 text-sm">
                         <Clock3 className="size-4" aria-hidden="true" />
-                        Held until {formatKolkataTime(booking.hold_expires_at)}
+                        Held for {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
                       </p>
                     )}
                   </div>
