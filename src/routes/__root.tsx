@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { inject } from "@vercel/analytics";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/components/bookmyturf/auth-provider";
@@ -124,8 +125,16 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+let vercelAnalyticsInjected = false;
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    if (vercelAnalyticsInjected) return;
+    vercelAnalyticsInjected = true;
+    inject();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
