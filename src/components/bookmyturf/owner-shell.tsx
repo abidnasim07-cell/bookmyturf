@@ -70,17 +70,14 @@ export function OwnerShell({ children }: { children: ReactNode }) {
             <p className="truncate text-xs text-rail-muted">{profile?.email}</p>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="ghost" size="sm" className="flex-1 text-rail-muted hover:bg-rail-active/60 hover:text-rail-foreground">
-              <Link to="/">Player view</Link>
-            </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="text-rail-muted hover:bg-rail-active/60 hover:text-rail-foreground"
-              aria-label="Sign out"
+              className="flex-1 justify-start text-rail-muted hover:bg-rail-active/60 hover:text-rail-foreground"
               onClick={handleSignOut}
             >
               <LogOut aria-hidden="true" />
+              Sign out
             </Button>
           </div>
         </div>
@@ -98,9 +95,6 @@ export function OwnerShell({ children }: { children: ReactNode }) {
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>{profile?.email || "Owner account"}</DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link to="/">Player view</Link>
-            </DropdownMenuItem>
             <DropdownMenuItem
               onSelect={(event) => {
                 event.preventDefault();

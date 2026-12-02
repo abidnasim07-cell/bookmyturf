@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -38,6 +38,11 @@ import {
 
 export function PlayerHeader() {
   const { user, role, loading, signOut } = useAuth();
+  const navigate = useNavigate();
+  // Owner accounts only use the owner workspace, so send them back whenever they land on a player page.
+  useEffect(() => {
+    if (role === "owner") void navigate({ to: "/owner", replace: true });
+  }, [role, navigate]);
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
