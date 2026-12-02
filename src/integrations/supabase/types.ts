@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_id: string | null
+          target_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type: string
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_id?: string | null
+          target_type?: string
+        }
+        Relationships: []
+      }
       bookings: {
         Row: {
           advance_paid: number
@@ -412,6 +443,82 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_audit_list: {
+        Args: { p_limit?: number }
+        Returns: {
+          action: string
+          created_at: string
+          details: Json
+          id: string
+          target_id: string
+          target_type: string
+        }[]
+      }
+      admin_cancel_booking: {
+        Args: { p_booking: string; p_reason: string }
+        Returns: undefined
+      }
+      admin_list_bookings: {
+        Args: {
+          p_from?: string
+          p_limit?: number
+          p_status?: string
+          p_to?: string
+        }
+        Returns: {
+          court_name: string
+          created_at: string
+          end_at: string
+          guest_name: string
+          id: string
+          player_email: string
+          player_name: string
+          player_phone: string
+          source: string
+          start_at: string
+          status: string
+          total_amount: number
+          turf_name: string
+        }[]
+      }
+      admin_list_turfs: {
+        Args: { p_status?: string }
+        Returns: {
+          area: string
+          city: string
+          court_count: number
+          created_at: string
+          id: string
+          name: string
+          owner_email: string
+          owner_id: string
+          owner_name: string
+          owner_phone: string
+          status: string
+        }[]
+      }
+      admin_list_users: {
+        Args: { p_role?: string }
+        Returns: {
+          booking_count: number
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          phone: string
+          role: string
+          turf_count: number
+        }[]
+      }
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_set_turf_status: {
+        Args: {
+          p_note?: string
+          p_status: Database["public"]["Enums"]["turf_status"]
+          p_turf: string
+        }
+        Returns: undefined
+      }
       assign_initial_role: {
         Args: { p_role: Database["public"]["Enums"]["user_role"] }
         Returns: Database["public"]["Enums"]["user_role"]
