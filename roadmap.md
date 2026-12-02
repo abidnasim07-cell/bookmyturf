@@ -8,5 +8,7 @@
 - [x] Sign-in and owner workspace routes (dashboard, turfs, courts, calendar, bookings, profile) wired to the applied schema.
 - [x] Public home listing from live turfs, public turf details page, slot hold and My bookings (player slots via `get_court_slots`).
 - [ ] Online payment and server-side booking confirmation (`confirm_booking` is not callable by clients; needs a gateway webhook).
-- [ ] Create the public turf-photo bucket and policies after workspace public-bucket permission is enabled.
+- [x] Turf-photo storage policies (earlier migration).
+- [ ] Create the public `turf-photos` bucket (5 MB, JPEG/PNG/WebP) — blocked: workspace disallows public buckets.
+- [x] Record `private.get_player_slots_impl` and `public.get_court_slots` in a migration, authenticated-only.
 - [ ] Verify the requested routes and RPC flows, document the schema decision, and commit the finished work.
