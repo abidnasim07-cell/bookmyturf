@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, CircleDot, Clock3, LogOut, MapPin } from "lucide-react";
@@ -43,7 +49,8 @@ export function PlayerHeader() {
     if (role === "owner") void navigate({ to: "/owner", replace: true });
     if (role === "admin") void navigate({ to: "/admin", replace: true });
   }, [role, navigate]);
-  const navLink = "rounded-md px-1 py-2 text-sm font-medium text-foreground/80 hover:text-foreground";
+  const navLink =
+    "rounded-md px-1 py-2 text-sm font-medium text-foreground/80 hover:text-foreground";
   return (
     <header className="border-b border-border bg-mist">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
@@ -60,22 +67,36 @@ export function PlayerHeader() {
           </span>
         </div>
         <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
-          <Link to="/" hash="turfs" className={navLink}>Find a turf</Link>
-          <Link to="/" hash="how" className={navLink}>How it works</Link>
-          {role !== "owner" && <Link to="/signup" className={navLink}>List your turf</Link>}
+          <Link to="/" hash="turfs" className={navLink}>
+            Find a turf
+          </Link>
+          <Link to="/" hash="how" className={navLink}>
+            How it works
+          </Link>
+          {role !== "owner" && (
+            <Link to="/signup" className={navLink}>
+              List your turf
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-2" aria-label="Account">
           {loading ? null : user ? (
             <>
               {role === "owner" ? (
-                <Button asChild variant="ghost" size="sm"><Link to="/owner">Owner workspace</Link></Button>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/owner">Owner workspace</Link>
+                </Button>
               ) : (
-                <Button asChild variant="ghost" size="sm"><Link to="/bookings">My bookings</Link></Button>
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/bookings">My bookings</Link>
+                </Button>
               )}
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => void signOut().catch((error: unknown) => toast.error(friendlyError(error)))}
+                onClick={() =>
+                  void signOut().catch((error: unknown) => toast.error(friendlyError(error)))
+                }
               >
                 <LogOut aria-hidden="true" />
                 <span className="hidden sm:inline">Sign out</span>
@@ -100,9 +121,18 @@ function TurfCard({ listing }: { listing: TurfListing }) {
       <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-sm transition-shadow group-hover:shadow-md">
         <div className="aspect-[1.75/1] overflow-hidden rounded-xl bg-secondary">
           {turf.photos[0] ? (
-            <img src={turf.photos[0]} alt={turf.name} className="size-full object-cover" loading="lazy" />
+            <img
+              src={turf.photos[0]}
+              alt={turf.name}
+              className="size-full object-cover"
+              loading="lazy"
+            />
           ) : (
-            <div className="pitch-fallback flex size-full items-center justify-center text-lime" role="img" aria-label={`${turf.name}, no photo yet`}>
+            <div
+              className="pitch-fallback flex size-full items-center justify-center text-lime"
+              role="img"
+              aria-label={`${turf.name}, no photo yet`}
+            >
               <MapPin className="size-8" aria-hidden="true" />
             </div>
           )}
@@ -111,7 +141,10 @@ function TurfCard({ listing }: { listing: TurfListing }) {
           <h3 className="truncate text-xl font-bold">{turf.name}</h3>
           <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
             <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">{turf.area ? `${turf.area}, ` : ""}{turf.city}</span>
+            <span className="truncate">
+              {turf.area ? `${turf.area}, ` : ""}
+              {turf.city}
+            </span>
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
             {courts.length} {courts.length === 1 ? "court" : "courts"}
@@ -123,7 +156,8 @@ function TurfCard({ listing }: { listing: TurfListing }) {
                 <p className="text-base font-semibold">Price on request</p>
               ) : (
                 <p className="text-2xl font-bold">
-                  {formatInr(fromPrice)} <span className="text-xs font-normal text-muted-foreground">/ slot</span>
+                  {formatInr(fromPrice)}{" "}
+                  <span className="text-xs font-normal text-muted-foreground">/ slot</span>
                 </p>
               )}
             </div>
@@ -155,7 +189,11 @@ export function TurfGrid({
     return <p className="py-16 text-center text-sm text-muted-foreground">Loading turfs…</p>;
   }
   if (error) {
-    return <p role="alert" className="py-16 text-center text-sm text-destructive">{friendlyError(error)}</p>;
+    return (
+      <p role="alert" className="py-16 text-center text-sm text-destructive">
+        {friendlyError(error)}
+      </p>
+    );
   }
   if (!listings?.length) {
     return (
@@ -176,12 +214,22 @@ export function TurfGrid({
   }
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {listings.map((listing) => <TurfCard key={listing.turf.id} listing={listing} />)}
+      {listings.map((listing) => (
+        <TurfCard key={listing.turf.id} listing={listing} />
+      ))}
     </div>
   );
 }
 
-function SlotButton({ slot, selected, onSelect }: { slot: Slot; selected: boolean; onSelect: () => void }) {
+function SlotButton({
+  slot,
+  selected,
+  onSelect,
+}: {
+  slot: Slot;
+  selected: boolean;
+  onSelect: () => void;
+}) {
   const disabled = !slot.is_available || slot.price === null;
   return (
     <Button
@@ -194,7 +242,11 @@ function SlotButton({ slot, selected, onSelect }: { slot: Slot; selected: boolea
     >
       <span className="font-semibold">{formatKolkataTime(slot.slot_start)}</span>
       <span className="text-xs font-normal">
-        {!slot.is_available ? "Unavailable" : slot.price === null ? "No price" : formatInr(slot.price)}
+        {!slot.is_available
+          ? "Unavailable"
+          : slot.price === null
+            ? "No price"
+            : formatInr(slot.price)}
       </span>
     </Button>
   );
@@ -222,7 +274,9 @@ export function TurfPublicPage({ id }: { id: string }) {
     mutationFn: (slot: Slot) => holdSlot(court!.id, slot.slot_start, slot.slot_end),
     onSuccess: async (result, slot) => {
       if (slot.price !== null && result.total !== slot.price) {
-        toast.warning(`The price for this slot is now ${formatInr(result.total)}. Check My bookings before you continue.`);
+        toast.warning(
+          `The price for this slot is now ${formatInr(result.total)}. Check My bookings before you continue.`,
+        );
       } else {
         toast.success("Slot held for 10 minutes.");
       }
@@ -246,21 +300,32 @@ export function TurfPublicPage({ id }: { id: string }) {
         <PlayerHeader />
         <main className="mx-auto max-w-3xl px-5 py-16 text-center">
           <h1 className="text-2xl font-bold">Turf not found</h1>
-          <p className="mt-2 text-sm text-muted-foreground">This turf may have been removed or hidden.</p>
-          <Button asChild className="mt-6"><Link to="/">Browse turfs</Link></Button>
+          <p className="mt-2 text-sm text-muted-foreground">
+            This turf may have been removed or hidden.
+          </p>
+          <Button asChild className="mt-6">
+            <Link to="/">Browse turfs</Link>
+          </Button>
         </main>
       </div>
     );
   }
 
   const { turf } = detail;
-  const lowestPrice = court?.pricingRules.length ? Math.min(...court.pricingRules.map((rule) => rule.price_per_slot)) : null;
+  const lowestPrice = court?.pricingRules.length
+    ? Math.min(...court.pricingRules.map((rule) => rule.price_per_slot))
+    : null;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-7xl space-y-8 px-5 py-8 sm:px-8">
-        <Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft aria-hidden="true" />All turfs</Link></Button>
+        <Button asChild variant="ghost" size="sm">
+          <Link to="/">
+            <ArrowLeft aria-hidden="true" />
+            All turfs
+          </Link>
+        </Button>
 
         <div className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="space-y-6">
@@ -288,12 +353,20 @@ export function TurfPublicPage({ id }: { id: string }) {
                 {turf.area ? `, ${turf.area}` : ""}, {turf.city}
               </p>
             </div>
-            {turf.description && <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{turf.description}</p>}
+            {turf.description && (
+              <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">
+                {turf.description}
+              </p>
+            )}
             {turf.amenities.length > 0 && (
               <section className="border-t border-border pt-5">
                 <h2 className="font-semibold">Amenities</h2>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {turf.amenities.map((item) => <Badge key={item} variant="secondary">{item}</Badge>)}
+                  {turf.amenities.map((item) => (
+                    <Badge key={item} variant="secondary">
+                      {item}
+                    </Badge>
+                  ))}
                 </div>
               </section>
             )}
@@ -304,7 +377,9 @@ export function TurfPublicPage({ id }: { id: string }) {
               <div>
                 <h2 className="text-xl font-semibold">Book a slot</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {lowestPrice === null ? "Pick a court and date." : `Prices from ${formatInr(lowestPrice)} per slot.`}
+                  {lowestPrice === null
+                    ? "Pick a court and date."
+                    : `Prices from ${formatInr(lowestPrice)} per slot.`}
                 </p>
               </div>
 
@@ -322,7 +397,10 @@ export function TurfPublicPage({ id }: { id: string }) {
                           size="sm"
                           variant={item.id === court?.id ? "default" : "outline"}
                           aria-pressed={item.id === court?.id}
-                          onClick={() => { setCourtChoice(item.id); setSelected(null); }}
+                          onClick={() => {
+                            setCourtChoice(item.id);
+                            setSelected(null);
+                          }}
                         >
                           {item.name}
                         </Button>
@@ -337,32 +415,46 @@ export function TurfPublicPage({ id }: { id: string }) {
 
                   {loading ? null : !user ? (
                     <div className="rounded-xl border border-border p-4 text-center">
-                      <p className="text-sm text-muted-foreground">Log in as a player to see open slots and book.</p>
+                      <p className="text-sm text-muted-foreground">
+                        Log in as a player to see open slots and book.
+                      </p>
                       <div className="mt-3 flex justify-center gap-2">
-                        <Button asChild size="sm"><Link to="/login">Log in</Link></Button>
-                        <Button asChild variant="outline" size="sm"><Link to="/signup">Sign up</Link></Button>
+                        <Button asChild size="sm">
+                          <Link to="/login">Log in</Link>
+                        </Button>
+                        <Button asChild variant="outline" size="sm">
+                          <Link to="/signup">Sign up</Link>
+                        </Button>
                       </div>
                     </div>
                   ) : !canBook ? (
                     <p className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
-                      Booking is available on player accounts. Owner accounts manage turfs from the owner workspace.
+                      Booking is available on player accounts. Owner accounts manage turfs from the
+                      owner workspace.
                     </p>
                   ) : (
                     <>
                       <div className="space-y-2">
-                        <label htmlFor="booking-date" className="text-sm font-medium">Date</label>
+                        <label htmlFor="booking-date" className="text-sm font-medium">
+                          Date
+                        </label>
                         <Input
                           id="booking-date"
                           type="date"
                           min={todayInKolkata()}
                           value={date}
-                          onChange={(event) => { setDate(event.target.value || todayInKolkata()); setSelected(null); }}
+                          onChange={(event) => {
+                            setDate(event.target.value || todayInKolkata());
+                            setSelected(null);
+                          }}
                         />
                       </div>
                       {slotsQuery.isPending ? (
                         <p className="text-sm text-muted-foreground">Loading slots…</p>
                       ) : slotsQuery.error ? (
-                        <p role="alert" className="text-sm text-destructive">{friendlyError(slotsQuery.error)}</p>
+                        <p role="alert" className="text-sm text-destructive">
+                          {friendlyError(slotsQuery.error)}
+                        </p>
                       ) : slotsQuery.data?.length ? (
                         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                           {slotsQuery.data.map((slot) => (
@@ -375,18 +467,30 @@ export function TurfPublicPage({ id }: { id: string }) {
                           ))}
                         </div>
                       ) : (
-                        <p className="text-sm text-muted-foreground">No slots are open on this date.</p>
+                        <p className="text-sm text-muted-foreground">
+                          No slots are open on this date.
+                        </p>
                       )}
                       {selected && (
                         <div className="space-y-3 border-t border-border pt-4">
                           <p className="text-sm">
-                            {formatKolkataDate(selected.slot_start)} · {formatKolkataTime(selected.slot_start)}–{formatKolkataTime(selected.slot_end)}
-                            {selected.price !== null && <span className="font-semibold"> · {formatInr(selected.price)}</span>}
+                            {formatKolkataDate(selected.slot_start)} ·{" "}
+                            {formatKolkataTime(selected.slot_start)}–
+                            {formatKolkataTime(selected.slot_end)}
+                            {selected.price !== null && (
+                              <span className="font-semibold"> · {formatInr(selected.price)}</span>
+                            )}
                           </p>
-                          <Button className="w-full" disabled={hold.isPending} onClick={() => hold.mutate(selected)}>
+                          <Button
+                            className="w-full"
+                            disabled={hold.isPending}
+                            onClick={() => hold.mutate(selected)}
+                          >
                             {hold.isPending ? "Holding slot…" : "Hold this slot"}
                           </Button>
-                          <p className="text-xs text-muted-foreground">The slot is held for 10 minutes.</p>
+                          <p className="text-xs text-muted-foreground">
+                            The slot is held for 10 minutes.
+                          </p>
                         </div>
                       )}
                     </>
@@ -408,12 +512,15 @@ function formatCountdown(ms: number): string {
 
 function bookingStatusLabel(booking: MyBooking, now: number): { label: string; className: string } {
   if (booking.status === "held") {
-    const expired = booking.hold_expires_at ? new Date(booking.hold_expires_at).getTime() <= now : false;
+    const expired = booking.hold_expires_at
+      ? new Date(booking.hold_expires_at).getTime() <= now
+      : false;
     return expired
       ? { label: "Hold expired", className: "bg-muted text-muted-foreground" }
       : { label: "Held", className: "bg-status-held/15 text-foreground" };
   }
-  if (booking.status === "confirmed") return { label: "Confirmed", className: "bg-status-online/10 text-status-online" };
+  if (booking.status === "confirmed")
+    return { label: "Confirmed", className: "bg-status-online/10 text-status-online" };
   return { label: "Cancelled", className: "bg-muted text-muted-foreground" };
 }
 
@@ -423,7 +530,12 @@ export function MyBookingsPage() {
   const [cancelling, setCancelling] = useState<MyBooking | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const hasActiveHold = Boolean(
-    bookings?.some((item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() > now),
+    bookings?.some(
+      (item) =>
+        item.status === "held" &&
+        item.hold_expires_at &&
+        new Date(item.hold_expires_at).getTime() > now,
+    ),
   );
   useEffect(() => {
     if (!hasActiveHold) return;
@@ -434,7 +546,10 @@ export function MyBookingsPage() {
     // When a hold runs out, reload so the list and the slot calendar match the database.
     if (!bookings) return;
     const stale = bookings.some(
-      (item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() <= now,
+      (item) =>
+        item.status === "held" &&
+        item.hold_expires_at &&
+        new Date(item.hold_expires_at).getTime() <= now,
     );
     if (stale) void queryClient.invalidateQueries({ queryKey: ["player-slots"] });
   }, [bookings, now, queryClient]);
@@ -461,45 +576,71 @@ export function MyBookingsPage() {
       <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 sm:px-8">
         <div>
           <h1 className="text-3xl font-bold">My bookings</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Held and confirmed slots, in Kolkata time.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Held and confirmed slots, in Kolkata time.
+          </p>
         </div>
         {isPending ? (
-          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading bookings…</p>
+          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">
+            Loading bookings…
+          </p>
         ) : error ? (
-          <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
+          <p
+            role="alert"
+            className="border-y border-border py-10 text-center text-sm text-destructive"
+          >
+            {friendlyError(error)}
+          </p>
         ) : !bookings?.length ? (
           <section className="border-y border-border py-12 text-center">
             <p className="font-semibold">No bookings yet</p>
-            <Button asChild className="mt-4"><Link to="/">Find a turf</Link></Button>
+            <Button asChild className="mt-4">
+              <Link to="/">Find a turf</Link>
+            </Button>
           </section>
         ) : (
           <div className="divide-y divide-border border-y border-border">
             {bookings.map((booking) => {
               const status = bookingStatusLabel(booking, now);
               const activeHold = booking.status === "held" && status.label === "Held";
-              const cancellable = (activeHold || booking.status === "confirmed") && new Date(booking.start_at).getTime() > now;
+              const cancellable =
+                (activeHold || booking.status === "confirmed") &&
+                new Date(booking.start_at).getTime() > now;
               return (
-                <article key={booking.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+                <article
+                  key={booking.id}
+                  className="flex flex-wrap items-start justify-between gap-4 py-4"
+                >
                   <div className="min-w-0 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <Link to="/turfs/$id" params={{ id: booking.turfId }} className="font-semibold hover:underline">{booking.turfName}</Link>
+                      <Link
+                        to="/turfs/$id"
+                        params={{ id: booking.turfId }}
+                        className="font-semibold hover:underline"
+                      >
+                        {booking.turfName}
+                      </Link>
                       <Badge className={status.className}>{status.label}</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">{booking.courtName}</p>
                     <p className="text-sm text-muted-foreground">
-                      {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)}–{formatKolkataTime(booking.end_at)}
+                      {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)}–
+                      {formatKolkataTime(booking.end_at)}
                     </p>
                     {activeHold && booking.hold_expires_at && (
                       <p className="flex items-center gap-1.5 text-sm">
                         <Clock3 className="size-4" aria-hidden="true" />
-                        Held for {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
+                        Held for{" "}
+                        {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
                       </p>
                     )}
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2 text-sm">
                     <p className="font-semibold">{formatInr(booking.total_amount)}</p>
                     {cancellable && (
-                      <Button variant="outline" size="sm" onClick={() => setCancelling(booking)}>Cancel</Button>
+                      <Button variant="outline" size="sm" onClick={() => setCancelling(booking)}>
+                        Cancel
+                      </Button>
                     )}
                   </div>
                 </article>
@@ -509,17 +650,27 @@ export function MyBookingsPage() {
         )}
       </main>
 
-      <AlertDialog open={Boolean(cancelling)} onOpenChange={(open) => { if (!open) setCancelling(null); }}>
+      <AlertDialog
+        open={Boolean(cancelling)}
+        onOpenChange={(open) => {
+          if (!open) setCancelling(null);
+        }}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
             <AlertDialogDescription>
-              {cancelling ? `${cancelling.turfName} · ${formatKolkataDate(cancelling.start_at)} · ${formatKolkataTime(cancelling.start_at)}. The slot will open up for other players.` : ""}
+              {cancelling
+                ? `${cancelling.turfName} · ${formatKolkataDate(cancelling.start_at)} · ${formatKolkataTime(cancelling.start_at)}. The slot will open up for other players.`
+                : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep booking</AlertDialogCancel>
-            <AlertDialogAction disabled={cancel.isPending} onClick={() => cancelling && cancel.mutate(cancelling)}>
+            <AlertDialogAction
+              disabled={cancel.isPending}
+              onClick={() => cancelling && cancel.mutate(cancelling)}
+            >
               Cancel booking
             </AlertDialogAction>
           </AlertDialogFooter>

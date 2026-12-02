@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, CircleDot, ClipboardList, LayoutDashboard, LogOut, MapPin, UserRound } from "lucide-react";
+import {
+  CalendarDays,
+  CircleDot,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  MapPin,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
@@ -39,7 +47,8 @@ function Logo({ onRail = false }: { onRail?: boolean }) {
 
 export function OwnerShell({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();
-  const handleSignOut = () => void signOut().catch((error: unknown) => toast.error(friendlyError(error)));
+  const handleSignOut = () =>
+    void signOut().catch((error: unknown) => toast.error(friendlyError(error)));
 
   return (
     <div className="min-h-screen bg-background text-foreground">

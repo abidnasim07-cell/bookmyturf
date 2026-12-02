@@ -75,7 +75,9 @@ function Chips<T extends string | null>({
             onClick={() => onChange(option.id)}
             className={
               "min-h-11 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
-              (active ? "border-forest bg-forest text-forest-foreground" : "border-border bg-card hover:bg-accent")
+              (active
+                ? "border-forest bg-forest text-forest-foreground"
+                : "border-border bg-card hover:bg-accent")
             }
           >
             {option.label}
@@ -122,10 +124,18 @@ function ReasonDialog({
         </DialogHeader>
         <div className="space-y-2">
           <Label htmlFor="admin-reason">Reason (saved in the activity log)</Label>
-          <Textarea id="admin-reason" rows={3} value={reason} onChange={(event) => setReason(event.target.value)} maxLength={300} />
+          <Textarea
+            id="admin-reason"
+            rows={3}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={300}
+          />
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Keep as is</Button>
+          <Button variant="outline" onClick={onClose}>
+            Keep as is
+          </Button>
           <Button
             variant="destructive"
             disabled={!valid || pending}
@@ -159,7 +169,10 @@ export function AdminOverviewPage() {
   const pending = data.turfs.pending ?? 0;
   return (
     <>
-      <PageHeader title="Overview" description="Everything on the platform right now, in Kolkata time." />
+      <PageHeader
+        title="Overview"
+        description="Everything on the platform right now, in Kolkata time."
+      />
       {pending > 0 && (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-lime-foreground sm:p-5">
           <p className="font-semibold">
@@ -178,7 +191,11 @@ export function AdminOverviewPage() {
         <Figure label="Bookings today" value={data.bookings_today} hint="Held and confirmed" />
         <Figure label="Upcoming confirmed" value={data.upcoming_confirmed} />
         <Figure label="Slots on hold now" value={data.active_holds} />
-        <Figure label="Booked, last 30 days" value={formatInr(Number(data.booked_value_30d))} hint="Confirmed bookings" />
+        <Figure
+          label="Booked, last 30 days"
+          value={formatInr(Number(data.booked_value_30d))}
+          hint="Confirmed bookings"
+        />
       </div>
     </>
   );
@@ -198,7 +215,8 @@ export function AdminTurfsPage() {
   const [target, setTarget] = useState<{ turf: AdminTurf; status: TurfStatus } | null>(null);
 
   const change = useMutation({
-    mutationFn: ({ turf, status, note }: { turf: string; status: TurfStatus; note: string }) => setTurfStatus(turf, status, note),
+    mutationFn: ({ turf, status, note }: { turf: string; status: TurfStatus; note: string }) =>
+      setTurfStatus(turf, status, note),
     onSuccess: async () => {
       toast.success("Turf updated.");
       setTarget(null);
@@ -213,7 +231,10 @@ export function AdminTurfsPage() {
 
   return (
     <>
-      <PageHeader title="Turfs" description="Approve new turfs before players can see them. Hide a turf to remove it from the public list." />
+      <PageHeader
+        title="Turfs"
+        description="Approve new turfs before players can see them. Hide a turf to remove it from the public list."
+      />
       <Chips
         label="Filter turfs"
         value={filter}
@@ -237,18 +258,25 @@ export function AdminTurfsPage() {
           {data.map((turf) => {
             const badge = TURF_BADGE[turf.status] ?? TURF_BADGE["pending"]!;
             return (
-              <article key={turf.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+              <article
+                key={turf.id}
+                className="flex flex-wrap items-start justify-between gap-4 py-4"
+              >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-semibold">{turf.name}</h2>
                     <Badge className={badge.className}>{badge.label}</Badge>
                   </div>
-                  <p className="text-sm text-muted-foreground">{turf.area ? `${turf.area}, ` : ""}{turf.city}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {turf.area ? `${turf.area}, ` : ""}
+                    {turf.city}
+                  </p>
                   <p className="text-sm text-muted-foreground">
                     Owner: {turf.owner_name || "Unnamed"} · {turf.owner_email} · {turf.owner_phone}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    {turf.court_count} {turf.court_count === 1 ? "court" : "courts"} · Added {formatKolkataDate(turf.created_at)}
+                    {turf.court_count} {turf.court_count === 1 ? "court" : "courts"} · Added{" "}
+                    {formatKolkataDate(turf.created_at)}
                     {turf.court_count === 0 && " · No courts yet"}
                   </p>
                 </div>
@@ -264,10 +292,22 @@ export function AdminTurfsPage() {
                     </Button>
                   )}
                   {turf.status === "pending" && (
-                    <Button size="sm" variant="outline" onClick={() => setTarget({ turf, status: "rejected" })}>Reject</Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setTarget({ turf, status: "rejected" })}
+                    >
+                      Reject
+                    </Button>
                   )}
                   {turf.status === "approved" && (
-                    <Button size="sm" variant="outline" onClick={() => setTarget({ turf, status: "hidden" })}>Hide</Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setTarget({ turf, status: "hidden" })}
+                    >
+                      Hide
+                    </Button>
                   )}
                 </div>
               </article>
@@ -288,7 +328,9 @@ export function AdminTurfsPage() {
         confirmLabel={target?.status === "rejected" ? "Reject turf" : "Hide turf"}
         pending={change.isPending}
         onClose={() => setTarget(null)}
-        onConfirm={(note) => target && change.mutate({ turf: target.turf.id, status: target.status, note })}
+        onConfirm={(note) =>
+          target && change.mutate({ turf: target.turf.id, status: target.status, note })
+        }
       />
     </>
   );
@@ -310,7 +352,8 @@ export function AdminBookingsPage() {
   const [target, setTarget] = useState<AdminBooking | null>(null);
 
   const cancel = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) => cancelBookingAsAdmin(id, reason),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      cancelBookingAsAdmin(id, reason),
     onSuccess: async () => {
       toast.success("Booking cancelled.");
       setTarget(null);
@@ -325,7 +368,10 @@ export function AdminBookingsPage() {
 
   return (
     <>
-      <PageHeader title="Bookings" description="Latest 200 bookings across every turf. Filter by status or by play date." />
+      <PageHeader
+        title="Bookings"
+        description="Latest 200 bookings across every turf. Filter by status or by play date."
+      />
       <Chips
         label="Filter by status"
         value={status}
@@ -341,11 +387,23 @@ export function AdminBookingsPage() {
       <div className="mb-5 grid max-w-md grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="admin-from">Play date from</Label>
-          <Input id="admin-from" type="date" value={from} max={to || undefined} onChange={(event) => setFrom(event.target.value)} />
+          <Input
+            id="admin-from"
+            type="date"
+            value={from}
+            max={to || undefined}
+            onChange={(event) => setFrom(event.target.value)}
+          />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="admin-to">Play date to</Label>
-          <Input id="admin-to" type="date" value={to} min={from || undefined} onChange={(event) => setTo(event.target.value)} />
+          <Input
+            id="admin-to"
+            type="date"
+            value={to}
+            min={from || undefined}
+            onChange={(event) => setTo(event.target.value)}
+          />
         </div>
       </div>
       {isPending ? (
@@ -357,15 +415,21 @@ export function AdminBookingsPage() {
       ) : (
         <div className="divide-y divide-border border-y border-border">
           {data.map((booking) => (
-            <article key={booking.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+            <article
+              key={booking.id}
+              className="flex flex-wrap items-start justify-between gap-4 py-4"
+            >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-semibold">{booking.turf_name}</h2>
                   <span className="text-sm text-muted-foreground">{booking.court_name}</span>
-                  <Badge className={BOOKING_BADGE[booking.status] ?? BOOKING_BADGE["cancelled"]}>{booking.status}</Badge>
+                  <Badge className={BOOKING_BADGE[booking.status] ?? BOOKING_BADGE["cancelled"]}>
+                    {booking.status}
+                  </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)}–{formatKolkataTime(booking.end_at)}
+                  {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)}–
+                  {formatKolkataTime(booking.end_at)}
                 </p>
                 <p className="text-sm text-muted-foreground">
                   {booking.player_name || booking.guest_name || "Guest"}
@@ -376,7 +440,9 @@ export function AdminBookingsPage() {
               <div className="flex shrink-0 flex-col items-end gap-2 text-sm">
                 <p className="tabular font-semibold">{formatInr(Number(booking.total_amount))}</p>
                 {booking.status !== "cancelled" && (
-                  <Button variant="outline" size="sm" onClick={() => setTarget(booking)}>Cancel</Button>
+                  <Button variant="outline" size="sm" onClick={() => setTarget(booking)}>
+                    Cancel
+                  </Button>
                 )}
               </div>
             </article>
@@ -405,7 +471,10 @@ export function AdminUsersPage() {
   const { data, isPending, error } = useQuery(adminUsersQueryOptions(role));
   return (
     <>
-      <PageHeader title="Users" description="Every account on the platform. This list is read-only." />
+      <PageHeader
+        title="Users"
+        description="Every account on the platform. This list is read-only."
+      />
       <Chips
         label="Filter by role"
         value={role}
@@ -426,13 +495,18 @@ export function AdminUsersPage() {
       ) : (
         <div className="divide-y divide-border border-y border-border">
           {data.map((user) => (
-            <article key={user.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
+            <article
+              key={user.id}
+              className="flex flex-wrap items-start justify-between gap-4 py-4"
+            >
               <div className="min-w-0 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="font-semibold">{user.full_name || "Unnamed"}</h2>
                   <Badge variant="outline">{user.role ?? "no role"}</Badge>
                 </div>
-                <p className="text-sm text-muted-foreground">{user.email} · {user.phone}</p>
+                <p className="text-sm text-muted-foreground">
+                  {user.email} · {user.phone}
+                </p>
               </div>
               <div className="text-right text-sm text-muted-foreground">
                 <p>Joined {formatKolkataDate(user.created_at)}</p>
@@ -470,7 +544,10 @@ export function AdminActivityPage() {
   const { data, isPending, error } = useQuery(adminAuditQueryOptions());
   return (
     <>
-      <PageHeader title="Activity" description="Every change made from this console. Entries cannot be edited or deleted." />
+      <PageHeader
+        title="Activity"
+        description="Every change made from this console. Entries cannot be edited or deleted."
+      />
       {isPending ? (
         <Notice>Loading activity…</Notice>
       ) : error ? (

@@ -18,12 +18,26 @@ import {
   type SignupValues,
 } from "@/lib/bookmyturf";
 
-function AuthFrame({ children, title, description }: { children: React.ReactNode; title: string; description: string }) {
+function AuthFrame({
+  children,
+  title,
+  description,
+}: {
+  children: React.ReactNode;
+  title: string;
+  description: string;
+}) {
   return (
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-5 py-10 sm:px-8">
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
-        <Link to="/" className="inline-flex items-center gap-2 font-semibold" aria-label="BookMyTurf home">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">B</span>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 font-semibold"
+          aria-label="BookMyTurf home"
+        >
+          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            B
+          </span>
           <span>BookMyTurf</span>
         </Link>
         <h1 className="mt-7 text-3xl font-bold">{title}</h1>
@@ -56,7 +70,9 @@ export function SignupPage() {
       return;
     }
     if (!data.session || !data.user) {
-      setMessage("Your account was created, but sign-in did not start. Email confirmation must be disabled in Supabase Auth for this prototype.");
+      setMessage(
+        "Your account was created, but sign-in did not start. Email confirmation must be disabled in Supabase Auth for this prototype.",
+      );
       return;
     }
     const { error: roleError } = await supabase.rpc("assign_initial_role", { p_role: values.role });
@@ -75,22 +91,42 @@ export function SignupPage() {
         <div className="space-y-2">
           <Label htmlFor="signup-name">Full name</Label>
           <Input id="signup-name" autoComplete="name" {...form.register("fullName")} />
-          {form.formState.errors.fullName && <p className="text-sm text-destructive">{form.formState.errors.fullName.message}</p>}
+          {form.formState.errors.fullName && (
+            <p className="text-sm text-destructive">{form.formState.errors.fullName.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="signup-phone">10-digit Indian mobile</Label>
-          <Input id="signup-phone" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} {...form.register("phone")} />
-          {form.formState.errors.phone && <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>}
+          <Input
+            id="signup-phone"
+            type="tel"
+            inputMode="numeric"
+            autoComplete="tel-national"
+            maxLength={10}
+            {...form.register("phone")}
+          />
+          {form.formState.errors.phone && (
+            <p className="text-sm text-destructive">{form.formState.errors.phone.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="signup-email">Email</Label>
           <Input id="signup-email" type="email" autoComplete="email" {...form.register("email")} />
-          {form.formState.errors.email && <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>}
+          {form.formState.errors.email && (
+            <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="signup-password">Password</Label>
-          <Input id="signup-password" type="password" autoComplete="new-password" {...form.register("password")} />
-          {form.formState.errors.password && <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>}
+          <Input
+            id="signup-password"
+            type="password"
+            autoComplete="new-password"
+            {...form.register("password")}
+          />
+          {form.formState.errors.password && (
+            <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+          )}
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">I want to…</legend>
@@ -115,13 +151,20 @@ export function SignupPage() {
             </Button>
           </div>
         </fieldset>
-        {message && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
+        {message && (
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            {message}
+          </p>
+        )}
         <Button type="submit" className="h-12 w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Creating account…" : "Create account"}
         </Button>
       </form>
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        Already have an account? <Link to="/login" className="font-semibold text-primary">Log in</Link>
+        Already have an account?{" "}
+        <Link to="/login" className="font-semibold text-primary">
+          Log in
+        </Link>
       </p>
     </AuthFrame>
   );
@@ -138,7 +181,10 @@ export function LoginPage() {
 
   const onSubmit = form.handleSubmit(async (values) => {
     setMessage("");
-    const { data, error } = await supabase.auth.signInWithPassword({ email: values.email, password: values.password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: values.email,
+      password: values.password,
+    });
     if (error || !data.user) {
       setMessage(friendlyError(error ?? new Error("LOGIN_REQUIRED")));
       return;
@@ -157,12 +203,16 @@ export function LoginPage() {
       // The role chosen at signup was never saved (signup returned before a session existed). Save it now.
       const wanted: unknown = data.user.user_metadata?.["role"];
       if (wanted === "player" || wanted === "owner") {
-        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", { p_role: wanted });
+        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", {
+          p_role: wanted,
+        });
         if (!grantError) role = granted;
       }
     }
     if (!role) {
-      setMessage("This account has no player or owner role yet. Create an account and choose one to continue.");
+      setMessage(
+        "This account has no player or owner role yet. Create an account and choose one to continue.",
+      );
       return;
     }
     await refresh();
@@ -175,20 +225,36 @@ export function LoginPage() {
         <div className="space-y-2">
           <Label htmlFor="login-email">Email</Label>
           <Input id="login-email" type="email" autoComplete="email" {...form.register("email")} />
-          {form.formState.errors.email && <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>}
+          {form.formState.errors.email && (
+            <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
+          )}
         </div>
         <div className="space-y-2">
           <Label htmlFor="login-password">Password</Label>
-          <Input id="login-password" type="password" autoComplete="current-password" {...form.register("password")} />
-          {form.formState.errors.password && <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>}
+          <Input
+            id="login-password"
+            type="password"
+            autoComplete="current-password"
+            {...form.register("password")}
+          />
+          {form.formState.errors.password && (
+            <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+          )}
         </div>
-        {message && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
+        {message && (
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            {message}
+          </p>
+        )}
         <Button type="submit" className="h-12 w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? "Signing in…" : "Log in"}
         </Button>
       </form>
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        New to BookMyTurf? <Link to="/signup" className="font-semibold text-primary">Create an account</Link>
+        New to BookMyTurf?{" "}
+        <Link to="/signup" className="font-semibold text-primary">
+          Create an account
+        </Link>
       </p>
     </AuthFrame>
   );

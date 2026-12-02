@@ -16,7 +16,15 @@ type Phase =
   | { kind: "enroll"; factorId: string; qr: string; secret: string }
   | { kind: "error"; message: string };
 
-function Frame({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+function Frame({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-mist px-5 py-10">
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
@@ -45,9 +53,13 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     setPhase({ kind: "loading" });
-    const { data: level, error: levelError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: level, error: levelError } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (levelError) {
-      setPhase({ kind: "error", message: "Could not check your security level. Reload and try again." });
+      setPhase({
+        kind: "error",
+        message: "Could not check your security level. Reload and try again.",
+      });
       return;
     }
     if (level.currentLevel === "aal2") {
@@ -56,7 +68,10 @@ export function AdminGate({ children }: { children: ReactNode }) {
     }
     const { data: factors, error: factorError } = await supabase.auth.mfa.listFactors();
     if (factorError) {
-      setPhase({ kind: "error", message: "Could not load your authenticator. Reload and try again." });
+      setPhase({
+        kind: "error",
+        message: "Could not load your authenticator. Reload and try again.",
+      });
       return;
     }
     const verified = factors.totp.find((factor) => factor.status === "verified");
@@ -76,10 +91,18 @@ export function AdminGate({ children }: { children: ReactNode }) {
       friendlyName: "Admin authenticator",
     });
     if (enrollError || !enrolled) {
-      setPhase({ kind: "error", message: "Could not start authenticator setup. Reload and try again." });
+      setPhase({
+        kind: "error",
+        message: "Could not start authenticator setup. Reload and try again.",
+      });
       return;
     }
-    setPhase({ kind: "enroll", factorId: enrolled.id, qr: enrolled.totp.qr_code, secret: enrolled.totp.secret });
+    setPhase({
+      kind: "enroll",
+      factorId: enrolled.id,
+      qr: enrolled.totp.qr_code,
+      secret: enrolled.totp.secret,
+    });
   }, []);
 
   useEffect(() => {
@@ -92,7 +115,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
     setMessage("");
     setBusy(true);
     try {
-      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: phase.factorId });
+      const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({
+        factorId: phase.factorId,
+      });
       if (challengeError || !challenge) throw challengeError ?? new Error("challenge");
       const { error: verifyError } = await supabase.auth.mfa.verify({
         factorId: phase.factorId,
@@ -104,7 +129,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
       setCode("");
       setPhase({ kind: "ready" });
     } catch {
-      setMessage("That code did not work. Check the 6 digits in your authenticator app and try again.");
+      setMessage(
+        "That code did not work. Check the 6 digits in your authenticator app and try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -127,7 +154,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
       <Frame title="Security check failed" description={phase.message}>
         <div className="mt-6 flex gap-2">
           <Button onClick={() => void load()}>Try again</Button>
-          <Button variant="outline" onClick={leave}>Sign out</Button>
+          <Button variant="outline" onClick={leave}>
+            Sign out
+          </Button>
         </div>
       </Frame>
     );
@@ -145,11 +174,17 @@ export function AdminGate({ children }: { children: ReactNode }) {
     >
       {enrolling && (
         <div className="mt-6 space-y-3">
-          <img src={phase.qr} alt="QR code for your authenticator app" className="mx-auto size-48 rounded-lg border border-border bg-white p-2" />
+          <img
+            src={phase.qr}
+            alt="QR code for your authenticator app"
+            className="mx-auto size-48 rounded-lg border border-border bg-white p-2"
+          />
           <p className="text-center text-xs text-muted-foreground">
             Can't scan? Enter this key manually:
           </p>
-          <p className="break-all rounded-lg bg-muted px-3 py-2 text-center font-mono text-sm select-all">{phase.secret}</p>
+          <p className="break-all rounded-lg bg-muted px-3 py-2 text-center font-mono text-sm select-all">
+            {phase.secret}
+          </p>
         </div>
       )}
       <form className="mt-6 space-y-4" onSubmit={submit}>
@@ -166,11 +201,21 @@ export function AdminGate({ children }: { children: ReactNode }) {
             autoFocus
           />
         </div>
-        {message && <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{message}</p>}
-        <Button type="submit" className="h-12 w-full bg-forest text-forest-foreground hover:bg-forest/90" disabled={busy || code.length !== 6}>
+        {message && (
+          <p role="alert" className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            {message}
+          </p>
+        )}
+        <Button
+          type="submit"
+          className="h-12 w-full bg-forest text-forest-foreground hover:bg-forest/90"
+          disabled={busy || code.length !== 6}
+        >
           {busy ? "Checking…" : enrolling ? "Turn on and continue" : "Verify"}
         </Button>
-        <Button type="button" variant="ghost" className="w-full" onClick={leave}>Sign out</Button>
+        <Button type="button" variant="ghost" className="w-full" onClick={leave}>
+          Sign out
+        </Button>
       </form>
     </Frame>
   );

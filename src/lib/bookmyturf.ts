@@ -59,9 +59,17 @@ export type Slot = {
 
 export type BoardState = "open" | "online" | "manual" | "held" | "past";
 export type BoardSlot = { start: string; end: string; state: BoardState; label: string };
-export type CourtBoard = { courtId: string; courtName: string; turfName: string; slots: BoardSlot[] };
+export type CourtBoard = {
+  courtId: string;
+  courtName: string;
+  turfName: string;
+  slots: BoardSlot[];
+};
 
-type BoardBooking = Pick<Booking, "court_id" | "start_at" | "end_at" | "status" | "source" | "notes"> & {
+type BoardBooking = Pick<
+  Booking,
+  "court_id" | "start_at" | "end_at" | "status" | "source" | "notes"
+> & {
   playerName: string | null;
 };
 
@@ -89,7 +97,11 @@ export function boardSlotState(
   }
   if (end <= now) return { ...base, state: "past", label: "Passed" };
   if (!slot.is_available) return { ...base, state: "manual", label: "Blocked" };
-  return { ...base, state: "open", label: slot.price === null ? "No price" : formatInr(slot.price) };
+  return {
+    ...base,
+    state: "open",
+    label: slot.price === null ? "No price" : formatInr(slot.price),
+  };
 }
 
 export type DashboardSummary = {
@@ -116,7 +128,8 @@ const coordinateSchema = (min: number, max: number) =>
     .string()
     .optional()
     .refine(
-      (value) => !value || (Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max),
+      (value) =>
+        !value || (Number.isFinite(Number(value)) && Number(value) >= min && Number(value) <= max),
       { message: "Enter a valid coordinate." },
     );
 
@@ -186,9 +199,11 @@ export function isValidSameDayTimeRange(start: string, end: string): boolean {
 export function friendlyError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   const normalized = raw.toLowerCase();
-  if (raw.includes("SLOT_TAKEN")) return "Someone just took this slot. The calendar has been refreshed.";
+  if (raw.includes("SLOT_TAKEN"))
+    return "Someone just took this slot. The calendar has been refreshed.";
   if (raw.includes("INVALID_SLOT")) return "That time is no longer valid. Choose another slot.";
-  if (raw.includes("TOO_MANY_HOLDS")) return "You already have 3 slots on hold. Cancel one in My bookings or wait for it to expire.";
+  if (raw.includes("TOO_MANY_HOLDS"))
+    return "You already have 3 slots on hold. Cancel one in My bookings or wait for it to expire.";
   if (raw.includes("REASON_REQUIRED")) return "Add a short reason (at least 3 characters).";
   if (raw.includes("NOT_FOUND")) return "That record no longer exists. Refresh and try again.";
   if (raw.includes("NOT_YOUR_COURT")) return "You do not have access to this court.";
@@ -199,7 +214,10 @@ export function friendlyError(error: unknown): string {
   if (normalized.includes("profiles_phone_key") || normalized.includes("phone already exists")) {
     return "That phone number is already linked to an account.";
   }
-  if (normalized.includes("bucket") && (normalized.includes("not found") || normalized.includes("does not exist"))) {
+  if (
+    normalized.includes("bucket") &&
+    (normalized.includes("not found") || normalized.includes("does not exist"))
+  ) {
     return "Photo storage is not enabled yet. A workspace admin must allow public photo buckets.";
   }
   if (normalized.includes("invalid login credentials")) return "Email or password is incorrect.";
@@ -212,7 +230,10 @@ async function requireUserId(): Promise<string> {
   return data.user.id;
 }
 
-export async function fetchPublicTurfs(city = "Kolkata", sport = "All sports"): Promise<TurfListing[]> {
+export async function fetchPublicTurfs(
+  city = "Kolkata",
+  sport = "All sports",
+): Promise<TurfListing[]> {
   let turfQuery = supabase.from("turfs").select("*").eq("status", "approved");
   if (city.trim()) turfQuery = turfQuery.ilike("city", `%${city.trim()}%`);
   const { data: turfs, error: turfError } = await turfQuery.order("name", { ascending: true });
@@ -222,7 +243,10 @@ export async function fetchPublicTurfs(city = "Kolkata", sport = "All sports"): 
   const { data: courts, error: courtError } = await supabase
     .from("courts")
     .select("*")
-    .in("turf_id", turfs.map((turf) => turf.id))
+    .in(
+      "turf_id",
+      turfs.map((turf) => turf.id),
+    )
     .eq("is_active", true);
   if (courtError) throw courtError;
   const courtRows = courts ?? [];
@@ -274,13 +298,23 @@ export async function fetchOwnerTurfs(): Promise<Turf[]> {
 }
 
 export function ownerTurfsQueryOptions() {
-  return queryOptions({ queryKey: ["owner-turfs"] as const, queryFn: fetchOwnerTurfs, staleTime: 20_000 });
+  return queryOptions({
+    queryKey: ["owner-turfs"] as const,
+    queryFn: fetchOwnerTurfs,
+    staleTime: 20_000,
+  });
 }
 
 export async function fetchOwnerCourts(activeOnly = false): Promise<Court[]> {
   const turfs = await fetchOwnerTurfs();
   if (!turfs.length) return [];
-  const courtQuery = supabase.from("courts").select("*").in("turf_id", turfs.map((turf) => turf.id));
+  const courtQuery = supabase
+    .from("courts")
+    .select("*")
+    .in(
+      "turf_id",
+      turfs.map((turf) => turf.id),
+    );
   const { data, error } = activeOnly
     ? await courtQuery.eq("is_active", true).order("name", { ascending: true })
     : await courtQuery.order("name", { ascending: true });
@@ -297,7 +331,11 @@ export function ownerCourtsQueryOptions(activeOnly = false) {
 }
 
 export async function fetchTurfDetail(id: string): Promise<TurfDetail | null> {
-  const { data: turf, error: turfError } = await supabase.from("turfs").select("*").eq("id", id).maybeSingle();
+  const { data: turf, error: turfError } = await supabase
+    .from("turfs")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
   if (turfError) throw turfError;
   if (!turf) return null;
   const { data: courts, error: courtError } = await supabase
@@ -328,27 +366,46 @@ export async function fetchTurfDetail(id: string): Promise<TurfDetail | null> {
 }
 
 export function turfDetailQueryOptions(id: string) {
-  return queryOptions({ queryKey: ["turf-detail", id] as const, queryFn: () => fetchTurfDetail(id) });
+  return queryOptions({
+    queryKey: ["turf-detail", id] as const,
+    queryFn: () => fetchTurfDetail(id),
+  });
 }
 
 export async function fetchCourtSetup(id: string): Promise<CourtSetup | null> {
-  const { data: court, error: courtError } = await supabase.from("courts").select("*").eq("id", id).maybeSingle();
+  const { data: court, error: courtError } = await supabase
+    .from("courts")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
   if (courtError) throw courtError;
   if (!court) return null;
   const [turfResult, hoursResult, rulesResult] = await Promise.all([
     supabase.from("turfs").select("*").eq("id", court.turf_id).maybeSingle(),
     supabase.from("court_hours").select("*").eq("court_id", court.id).order("day_of_week"),
-    supabase.from("pricing_rules").select("*").eq("court_id", court.id).order("priority", { ascending: false }),
+    supabase
+      .from("pricing_rules")
+      .select("*")
+      .eq("court_id", court.id)
+      .order("priority", { ascending: false }),
   ]);
   if (turfResult.error) throw turfResult.error;
   if (hoursResult.error) throw hoursResult.error;
   if (rulesResult.error) throw rulesResult.error;
   if (!turfResult.data) return null;
-  return { court, turf: turfResult.data, hours: hoursResult.data ?? [], rules: rulesResult.data ?? [] };
+  return {
+    court,
+    turf: turfResult.data,
+    hours: hoursResult.data ?? [],
+    rules: rulesResult.data ?? [],
+  };
 }
 
 export function courtSetupQueryOptions(id: string) {
-  return queryOptions({ queryKey: ["court-setup", id] as const, queryFn: () => fetchCourtSetup(id) });
+  return queryOptions({
+    queryKey: ["court-setup", id] as const,
+    queryFn: () => fetchCourtSetup(id),
+  });
 }
 
 export async function fetchOwnerBookings(): Promise<OwnerBooking[]> {
@@ -359,12 +416,20 @@ export async function fetchOwnerBookings(): Promise<OwnerBooking[]> {
   if (bookingError) throw bookingError;
   if (!bookings?.length) return [];
   const courtIds = [...new Set(bookings.map((booking) => booking.court_id))];
-  const playerIds = [...new Set(bookings.flatMap((booking) => (booking.player_id ? [booking.player_id] : [])))];
-  const { data: courtRows, error: courtError } = await supabase.from("courts").select("*").in("id", courtIds);
+  const playerIds = [
+    ...new Set(bookings.flatMap((booking) => (booking.player_id ? [booking.player_id] : []))),
+  ];
+  const { data: courtRows, error: courtError } = await supabase
+    .from("courts")
+    .select("*")
+    .in("id", courtIds);
   if (courtError) throw courtError;
   let profileRows: Pick<Profile, "id" | "full_name" | "phone">[] = [];
   if (playerIds.length) {
-    const { data, error } = await supabase.from("profiles").select("id, full_name, phone").in("id", playerIds);
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, phone")
+      .in("id", playerIds);
     if (error) throw error;
     profileRows = data ?? [];
   }
@@ -395,7 +460,11 @@ export async function fetchOwnerBookings(): Promise<OwnerBooking[]> {
 }
 
 export function ownerBookingsQueryOptions() {
-  return queryOptions({ queryKey: ["owner-bookings"] as const, queryFn: fetchOwnerBookings, staleTime: 15_000 });
+  return queryOptions({
+    queryKey: ["owner-bookings"] as const,
+    queryFn: fetchOwnerBookings,
+    staleTime: 15_000,
+  });
 }
 
 export function slotQueryOptions(courtId: string, date: string) {
@@ -420,7 +489,10 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
   ]);
   const today = todayInKolkata();
   const todayStart = fromZonedTime(`${today}T00:00:00`, INDIA_TIME_ZONE).getTime();
-  const todayEnd = fromZonedTime(`${shiftKolkataDate(today, 1)}T00:00:00`, INDIA_TIME_ZONE).getTime();
+  const todayEnd = fromZonedTime(
+    `${shiftKolkataDate(today, 1)}T00:00:00`,
+    INDIA_TIME_ZONE,
+  ).getTime();
   const now = Date.now();
   const activeBookings = bookings.filter((booking) => booking.status !== "cancelled");
   const todayBookings = activeBookings.filter((booking) => {
@@ -449,14 +521,23 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
   const weekOffset = (weekday - 1 + 7) % 7;
   const thisWeekStart = shiftKolkataDate(today, -weekOffset);
   const weekStart = fromZonedTime(`${thisWeekStart}T00:00:00`, INDIA_TIME_ZONE).getTime();
-  const weekEnd = fromZonedTime(`${shiftKolkataDate(thisWeekStart, 7)}T00:00:00`, INDIA_TIME_ZONE).getTime();
+  const weekEnd = fromZonedTime(
+    `${shiftKolkataDate(thisWeekStart, 7)}T00:00:00`,
+    INDIA_TIME_ZONE,
+  ).getTime();
   const monthStartDate = `${formatInTimeZone(new Date(), INDIA_TIME_ZONE, "yyyy-MM")}-01`;
   const monthStart = fromZonedTime(`${monthStartDate}T00:00:00`, INDIA_TIME_ZONE).getTime();
   const weeklyBookings = Array.from({ length: 7 }, (_, index) => {
     const day = shiftKolkataDate(thisWeekStart, index);
     return {
-      day: formatInTimeZone(fromZonedTime(`${day}T12:00:00`, INDIA_TIME_ZONE), INDIA_TIME_ZONE, "EEE"),
-      count: activeBookings.filter((booking) => formatInTimeZone(booking.start_at, INDIA_TIME_ZONE, "yyyy-MM-dd") === day).length,
+      day: formatInTimeZone(
+        fromZonedTime(`${day}T12:00:00`, INDIA_TIME_ZONE),
+        INDIA_TIME_ZONE,
+        "EEE",
+      ),
+      count: activeBookings.filter(
+        (booking) => formatInTimeZone(booking.start_at, INDIA_TIME_ZONE, "yyyy-MM-dd") === day,
+      ).length,
     };
   });
   const confirmedToday = todayBookings.filter((booking) => booking.status === "confirmed");
@@ -465,9 +546,12 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
     return booking.status === "confirmed" && time >= weekStart && time < weekEnd;
   });
   const confirmedMonth = activeBookings.filter(
-    (booking) => booking.status === "confirmed" && new Date(booking.start_at).getTime() >= monthStart,
+    (booking) =>
+      booking.status === "confirmed" && new Date(booking.start_at).getTime() >= monthStart,
   );
-  const nextBookings = activeBookings.filter((booking) => new Date(booking.start_at).getTime() >= now).slice(0, 5);
+  const nextBookings = activeBookings
+    .filter((booking) => new Date(booking.start_at).getTime() >= now)
+    .slice(0, 5);
   const bookedSlots = allSlots.filter((slot) => !slot.is_available).length;
   return {
     turfCount: turfs.length,
@@ -476,17 +560,30 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
     bookedSlots,
     occupancy: allSlots.length ? Math.round((bookedSlots / allSlots.length) * 100) : 0,
     advanceToday: confirmedToday.reduce((sum, booking) => sum + booking.advance_paid, 0),
-    balanceToday: confirmedToday.reduce((sum, booking) => sum + Math.max(booking.total_amount - booking.advance_paid, 0), 0),
+    balanceToday: confirmedToday.reduce(
+      (sum, booking) => sum + Math.max(booking.total_amount - booking.advance_paid, 0),
+      0,
+    ),
     nextBookings,
     weeklyBookings,
     board,
-    earningsWeek: confirmedWeek.reduce((sum, booking) => sum + booking.advance_paid - booking.commission_amount, 0),
-    earningsMonth: confirmedMonth.reduce((sum, booking) => sum + booking.advance_paid - booking.commission_amount, 0),
+    earningsWeek: confirmedWeek.reduce(
+      (sum, booking) => sum + booking.advance_paid - booking.commission_amount,
+      0,
+    ),
+    earningsMonth: confirmedMonth.reduce(
+      (sum, booking) => sum + booking.advance_paid - booking.commission_amount,
+      0,
+    ),
   };
 }
 
 export function ownerDashboardQueryOptions() {
-  return queryOptions({ queryKey: ["owner-dashboard"] as const, queryFn: fetchOwnerDashboard, staleTime: 15_000 });
+  return queryOptions({
+    queryKey: ["owner-dashboard"] as const,
+    queryFn: fetchOwnerDashboard,
+    staleTime: 15_000,
+  });
 }
 
 export async function fetchOwnerProfile(): Promise<Profile> {
@@ -516,7 +613,9 @@ export async function removeTurfPhoto(publicUrl: string): Promise<void> {
   const marker = "/object/public/turf-photos/";
   const encodedPath = publicUrl.split(marker)[1]?.split("?")[0];
   if (!encodedPath) return;
-  const { error } = await supabase.storage.from("turf-photos").remove([decodeURIComponent(encodedPath)]);
+  const { error } = await supabase.storage
+    .from("turf-photos")
+    .remove([decodeURIComponent(encodedPath)]);
   if (error) throw error;
 }
 export type MyBooking = Booking & { courtName: string; turfId: string; turfName: string };
@@ -525,7 +624,10 @@ export function playerSlotQueryOptions(courtId: string, date: string) {
   return queryOptions({
     queryKey: ["player-slots", courtId, date] as const,
     queryFn: async (): Promise<Slot[]> => {
-      const { data, error } = await supabase.rpc("get_court_slots", { p_court: courtId, p_date: date });
+      const { data, error } = await supabase.rpc("get_court_slots", {
+        p_court: courtId,
+        p_date: date,
+      });
       if (error) throw new Error(friendlyError(error));
       return data ?? [];
     },
@@ -538,8 +640,16 @@ export function playerSlotQueryOptions(courtId: string, date: string) {
  * Holds one slot. The price is always decided by the database (never sent from the browser);
  * the amount it charged is read back so the page can warn if it differs from what was shown.
  */
-export async function holdSlot(courtId: string, start: string, end: string): Promise<{ id: string; total: number }> {
-  const { data, error } = await supabase.rpc("hold_slot", { p_court: courtId, p_start: start, p_end: end });
+export async function holdSlot(
+  courtId: string,
+  start: string,
+  end: string,
+): Promise<{ id: string; total: number }> {
+  const { data, error } = await supabase.rpc("hold_slot", {
+    p_court: courtId,
+    p_start: start,
+    p_end: end,
+  });
   if (error) throw new Error(friendlyError(error));
   const { data: booking, error: readError } = await supabase
     .from("bookings")
@@ -567,7 +677,11 @@ export async function fetchMyBookings(): Promise<MyBooking[]> {
 }
 
 export function myBookingsQueryOptions() {
-  return queryOptions({ queryKey: ["my-bookings"] as const, queryFn: fetchMyBookings, staleTime: 10_000 });
+  return queryOptions({
+    queryKey: ["my-bookings"] as const,
+    queryFn: fetchMyBookings,
+    staleTime: 10_000,
+  });
 }
 
 export async function cancelMyBooking(bookingId: string): Promise<void> {

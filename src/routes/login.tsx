@@ -13,7 +13,9 @@ export const Route = createFileRoute("/login")({
       .select("role")
       .eq("user_id", data.user.id)
       .maybeSingle();
-    throw redirect({ to: roleRow?.role === "admin" ? "/admin" : roleRow?.role === "owner" ? "/owner" : "/" });
+    throw redirect({
+      to: roleRow?.role === "admin" ? "/admin" : roleRow?.role === "owner" ? "/owner" : "/",
+    });
   },
   head: () => ({
     meta: [

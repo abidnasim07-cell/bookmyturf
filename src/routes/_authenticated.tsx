@@ -16,5 +16,9 @@ export const Route = createFileRoute("/_authenticated")({
     if (roleError || roleRow?.role !== "owner") throw redirect({ to: "/" });
     return { ownerId: data.user.id };
   },
-  component: () => <OwnerShell><Outlet /></OwnerShell>,
+  component: () => (
+    <OwnerShell>
+      <Outlet />
+    </OwnerShell>
+  ),
 });
