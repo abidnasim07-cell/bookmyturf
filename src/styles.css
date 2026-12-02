@@ -76,6 +76,11 @@
   --color-rail-muted: var(--rail-muted);
   --color-rail-active: var(--rail-active);
   --color-rail-border: var(--rail-border);
+  --color-forest: var(--forest);
+  --color-forest-foreground: var(--forest-foreground);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-mist: var(--mist);
   --color-status-online: var(--status-online);
   --color-status-manual: var(--status-manual);
   --color-status-held: var(--status-held);
@@ -126,6 +131,11 @@
   --rail-muted: oklch(0.8 0.035 150);
   --rail-active: oklch(0.37 0.07 152);
   --rail-border: oklch(1 0 0 / 10%);
+  --forest: oklch(0.3 0.055 160);
+  --forest-foreground: oklch(0.97 0.02 145);
+  --lime: oklch(0.91 0.19 122);
+  --lime-foreground: oklch(0.25 0.05 160);
+  --mist: oklch(0.975 0.012 145);
 }
 
 .dark {
@@ -170,6 +180,11 @@
   --rail-muted: oklch(0.76 0.03 150);
   --rail-active: oklch(0.3 0.06 152);
   --rail-border: oklch(1 0 0 / 10%);
+  --forest: oklch(0.34 0.06 160);
+  --forest-foreground: oklch(0.97 0.02 145);
+  --lime: oklch(0.88 0.18 122);
+  --lime-foreground: oklch(0.22 0.05 160);
+  --mist: oklch(0.2 0.025 250);
 }
 
 @layer base {
@@ -192,6 +207,14 @@
 
   .search-panel {
     box-shadow: var(--shadow-soft);
+  }
+
+  .pitch-fallback {
+    background-color: var(--forest);
+    background-image:
+      linear-gradient(oklch(1 0 0 / 14%) 2px, transparent 2px),
+      linear-gradient(90deg, oklch(1 0 0 / 14%) 2px, transparent 2px);
+    background-size: 3.5rem 3.5rem;
   }
 
   .tabular {

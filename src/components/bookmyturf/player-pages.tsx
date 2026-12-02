@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, CircleDot, Clock3, LogOut, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleDot, Clock3, LogOut, MapPin } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
 import {
@@ -28,7 +28,6 @@ import {
   holdSlot,
   myBookingsQueryOptions,
   playerSlotQueryOptions,
-  publicTurfsQueryOptions,
   todayInKolkata,
   turfDetailQueryOptions,
   type MyBooking,
@@ -43,16 +42,28 @@ export function PlayerHeader() {
   useEffect(() => {
     if (role === "owner") void navigate({ to: "/owner", replace: true });
   }, [role, navigate]);
+  const navLink = "rounded-md px-1 py-2 text-sm font-medium text-foreground/80 hover:text-foreground";
   return (
-    <header className="border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="BookMyTurf home">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-            <CircleDot className="size-5" aria-hidden="true" />
+    <header className="border-b border-border bg-mist">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
+        <div className="flex items-center gap-4">
+          <Link to="/" className="flex items-center gap-2.5" aria-label="BookMyTurf home">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-forest text-lime">
+              <CircleDot className="size-5" aria-hidden="true" />
+            </span>
+            <span className="text-lg font-bold text-forest dark:text-foreground">BookMyTurf</span>
+          </Link>
+          <span className="hidden items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-medium sm:inline-flex">
+            <MapPin className="size-4 text-forest dark:text-primary" aria-hidden="true" />
+            Kolkata
           </span>
-          <span className="text-lg font-bold">BookMyTurf</span>
-        </Link>
-        <nav className="flex items-center gap-2" aria-label="Account">
+        </div>
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main">
+          <Link to="/" hash="turfs" className={navLink}>Find a turf</Link>
+          <Link to="/" hash="how" className={navLink}>How it works</Link>
+          {role !== "owner" && <Link to="/signup" className={navLink}>List your turf</Link>}
+        </nav>
+        <div className="flex items-center gap-2" aria-label="Account">
           {loading ? null : user ? (
             <>
               {role === "owner" ? (
@@ -70,12 +81,11 @@ export function PlayerHeader() {
               </Button>
             </>
           ) : (
-            <>
-              <Button asChild variant="ghost" size="sm"><Link to="/login">Log in</Link></Button>
-              <Button asChild size="sm"><Link to="/signup">Sign up</Link></Button>
-            </>
+            <Button asChild className="bg-forest px-5 text-forest-foreground hover:bg-forest/90">
+              <Link to="/login">Sign in</Link>
+            </Button>
           )}
-        </nav>
+        </div>
       </div>
     </header>
   );
@@ -83,65 +93,89 @@ export function PlayerHeader() {
 
 function TurfCard({ listing }: { listing: TurfListing }) {
   const { turf, sports, fromPrice, courts } = listing;
+  const tags = [...sports, ...turf.amenities].slice(0, 4);
   return (
-    <Link to="/turfs/$id" params={{ id: turf.id }} className="group block">
-      <Card className="overflow-hidden rounded-2xl border-border shadow-sm transition-shadow group-hover:shadow-md">
-        <div className="aspect-[1.7/1] bg-secondary">
+    <Link to="/turfs/$id" params={{ id: turf.id }} className="group block h-full">
+      <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-sm transition-shadow group-hover:shadow-md">
+        <div className="aspect-[1.75/1] overflow-hidden rounded-xl bg-secondary">
           {turf.photos[0] ? (
             <img src={turf.photos[0]} alt={turf.name} className="size-full object-cover" loading="lazy" />
           ) : (
-            <div className="flex size-full items-center justify-center text-primary">
+            <div className="pitch-fallback flex size-full items-center justify-center text-lime" role="img" aria-label={`${turf.name}, no photo yet`}>
               <MapPin className="size-8" aria-hidden="true" />
             </div>
           )}
         </div>
-        <div className="space-y-3 p-4">
-          <div>
-            <h3 className="truncate text-lg font-semibold">{turf.name}</h3>
-            <p className="mt-1 truncate text-sm text-muted-foreground">
-              {turf.area ? `${turf.area}, ` : ""}
-              {turf.city}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {sports.slice(0, 4).map((sport) => (
-              <Badge key={sport} variant="secondary">{sport}</Badge>
-            ))}
-          </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">{courts.length} {courts.length === 1 ? "court" : "courts"}</span>
-            <span className="font-semibold">{fromPrice === null ? "Price on request" : `From ${formatInr(fromPrice)}`}</span>
+        <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-4">
+          <h3 className="truncate text-xl font-bold">{turf.name}</h3>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+            <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{turf.area ? `${turf.area}, ` : ""}{turf.city}</span>
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            {courts.length} {courts.length === 1 ? "court" : "courts"}
+            {tags.length ? ` · ${tags.join(" · ")}` : ""}
+          </p>
+          <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+            <div>
+              {fromPrice === null ? (
+                <p className="text-base font-semibold">Price on request</p>
+              ) : (
+                <p className="text-2xl font-bold">
+                  {formatInr(fromPrice)} <span className="text-xs font-normal text-muted-foreground">/ slot</span>
+                </p>
+              )}
+            </div>
+            <span className="inline-flex h-10 items-center gap-2 rounded-lg bg-forest px-4 text-sm font-semibold text-forest-foreground">
+              View slots
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </span>
           </div>
         </div>
-      </Card>
+      </article>
     </Link>
   );
 }
 
-export function PublicTurfList({ city, sport }: { city: string; sport: string }) {
-  const { data, isPending, error } = useQuery(publicTurfsQueryOptions(city, sport));
+export function TurfGrid({
+  city,
+  listings,
+  isPending,
+  error,
+  filtered,
+}: {
+  city: string;
+  listings: TurfListing[] | undefined;
+  isPending: boolean;
+  error: unknown;
+  filtered: boolean;
+}) {
   if (isPending) {
-    return <p className="mt-8 border-t border-border py-12 text-center text-sm text-muted-foreground">Loading turfs…</p>;
+    return <p className="py-16 text-center text-sm text-muted-foreground">Loading turfs…</p>;
   }
   if (error) {
-    return <p role="alert" className="mt-8 border-t border-border py-12 text-center text-sm text-destructive">{friendlyError(error)}</p>;
+    return <p role="alert" className="py-16 text-center text-sm text-destructive">{friendlyError(error)}</p>;
   }
-  if (!data?.length) {
+  if (!listings?.length) {
     return (
-      <div className="mt-8 flex min-h-64 flex-col items-center justify-center border-t border-border px-4 py-12 text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-accent text-primary">
+      <div className="flex min-h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card px-4 py-12 text-center">
+        <span className="flex size-14 items-center justify-center rounded-full bg-accent text-forest dark:text-primary">
           <MapPin className="size-6" aria-hidden="true" />
         </span>
-        <h3 className="mt-4 text-xl font-semibold">No turfs listed in {city} yet</h3>
+        <h3 className="mt-4 text-xl font-semibold">
+          {filtered ? "No turfs match these filters" : `No turfs listed in ${city} yet`}
+        </h3>
         <p className="mt-2 max-w-md text-sm leading-6 text-muted-foreground">
-          Try another city or check back as local venues join BookMyTurf.
+          {filtered
+            ? "Clear a filter or pick another sport to see more turfs."
+            : "Try another city or check back as local venues join BookMyTurf."}
         </p>
       </div>
     );
   }
   return (
-    <div className="mt-8 grid gap-5 border-t border-border pt-8 sm:grid-cols-2 lg:grid-cols-3">
-      {data.map((listing) => <TurfCard key={listing.turf.id} listing={listing} />)}
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {listings.map((listing) => <TurfCard key={listing.turf.id} listing={listing} />)}
     </div>
   );
 }
