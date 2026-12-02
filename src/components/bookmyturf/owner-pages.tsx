@@ -84,8 +84,16 @@ function PageTitle({ title, description, action }: { title: string; description?
   );
 }
 
-function LiveBadge() {
-  return <Badge variant="secondary" className="gap-1"><span className="size-2 rounded-full bg-primary" />Live</Badge>;
+const TURF_STATUS_BADGE: Record<string, { label: string; dot: string }> = {
+  approved: { label: "Live", dot: "bg-primary" },
+  pending: { label: "Waiting for review", dot: "bg-status-held" },
+  rejected: { label: "Not approved", dot: "bg-destructive" },
+  hidden: { label: "Hidden by admin", dot: "bg-status-past" },
+};
+
+function TurfStatusBadge({ status }: { status: string }) {
+  const item = TURF_STATUS_BADGE[status] ?? TURF_STATUS_BADGE["pending"]!;
+  return <Badge variant="secondary" className="gap-1"><span className={`size-2 rounded-full ${item.dot}`} />{item.label}</Badge>;
 }
 
 function ErrorText({ children }: { children: string }) {
@@ -116,7 +124,7 @@ export function OwnerTurfsPage() {
                   ) : (
                     <div className="flex size-full items-center justify-center text-primary"><MapPin className="size-8" aria-hidden="true" /></div>
                   )}
-                  <span className="absolute left-3 top-3"><LiveBadge /></span>
+                  <span className="absolute left-3 top-3"><TurfStatusBadge status={turf.status} /></span>
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-3">
@@ -192,6 +200,7 @@ export function TurfFormPage({ existingTurf }: { existingTurf?: Turf }) {
     }
     setMessage("");
     let turfId = existingTurf?.id;
+    let createdNow = false;
     const payload = {
       name: values.name,
       description: values.description,
@@ -208,9 +217,11 @@ export function TurfFormPage({ existingTurf }: { existingTurf?: Turf }) {
         const { error } = await supabase.from("turfs").update(payload).eq("id", turfId);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from("turfs").insert({ ...payload, owner_id: user.id }).select("id").single();
+        // New turfs always start as pending; the database only accepts that status from owners.
+        const { data, error } = await supabase.from("turfs").insert({ ...payload, owner_id: user.id, status: "pending" }).select("id").single();
         if (error) throw error;
         turfId = data.id;
+        createdNow = true;
       }
       let photoProblem = "";
       const added: string[] = [];
@@ -233,7 +244,7 @@ export function TurfFormPage({ existingTurf }: { existingTurf?: Turf }) {
         queryClient.invalidateQueries({ queryKey: ["turf-detail", turfId] }),
         queryClient.invalidateQueries({ queryKey: ["public-turfs"] }),
       ]);
-      toast.success("Turf saved and live.");
+      toast.success(createdNow ? "Turf submitted. It goes live once it is approved." : "Turf saved.");
       if (photoProblem) toast.error(photoProblem);
       await navigate({ to: "/owner/turfs/$id", params: { id: turfId } });
     } catch (error) {

@@ -38,9 +38,10 @@ import {
 export function PlayerHeader() {
   const { user, role, loading, signOut } = useAuth();
   const navigate = useNavigate();
-  // Owner accounts only use the owner workspace, so send them back whenever they land on a player page.
+  // Owner and admin accounts only use their own workspace, so send them back from any player page.
   useEffect(() => {
     if (role === "owner") void navigate({ to: "/owner", replace: true });
+    if (role === "admin") void navigate({ to: "/admin", replace: true });
   }, [role, navigate]);
   const navLink = "rounded-md px-1 py-2 text-sm font-medium text-foreground/80 hover:text-foreground";
   return (

@@ -166,7 +166,7 @@ export function LoginPage() {
       return;
     }
     await refresh();
-    await navigate({ to: role === "owner" ? "/owner" : "/" });
+    await navigate({ to: role === "admin" ? "/admin" : role === "owner" ? "/owner" : "/" });
   });
 
   return (

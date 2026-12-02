@@ -11,9 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
+import { Route as AdminTurfsRouteImport } from './routes/admin.turfs'
+import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as TurfsIdRouteImport } from './routes/turfs.$id'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated.owner.index'
 import { Route as AuthenticatedOwnerBookingsRouteImport } from './routes/_authenticated.owner.bookings'
@@ -34,6 +40,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BookingsRoute = BookingsRouteImport.update({
   id: '/bookings',
   path: '/bookings',
@@ -48,6 +59,31 @@ const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBookingsRoute = AdminBookingsRouteImport.update({
+  id: '/bookings',
+  path: '/bookings',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminTurfsRoute = AdminTurfsRouteImport.update({
+  id: '/turfs',
+  path: '/turfs',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsersRoute = AdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => AdminRoute,
 } as any)
 const TurfsIdRoute = TurfsIdRouteImport.update({
   id: '/turfs/$id',
@@ -110,10 +146,16 @@ const AuthenticatedOwnerTurfsIdEditRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/turfs': typeof AdminTurfsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/turfs/$id': typeof TurfsIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -129,7 +171,12 @@ export interface FileRoutesByTo {
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/turfs': typeof AdminTurfsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/turfs/$id': typeof TurfsIdRoute
+  '/admin': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -144,10 +191,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/admin': typeof AdminRouteWithChildren
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/admin/activity': typeof AdminActivityRoute
+  '/admin/bookings': typeof AdminBookingsRoute
+  '/admin/turfs': typeof AdminTurfsRoute
+  '/admin/users': typeof AdminUsersRoute
   '/turfs/$id': typeof TurfsIdRoute
+  '/admin/': typeof AdminIndexRoute
   '/_authenticated/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
   '/_authenticated/owner/calendar': typeof AuthenticatedOwnerCalendarRoute
   '/_authenticated/owner/profile': typeof AuthenticatedOwnerProfileRoute
@@ -162,10 +215,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/admin/activity'
+    | '/admin/bookings'
+    | '/admin/turfs'
+    | '/admin/users'
     | '/turfs/$id'
+    | '/admin/'
     | '/owner/bookings'
     | '/owner/calendar'
     | '/owner/profile'
@@ -181,7 +240,12 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/admin/activity'
+    | '/admin/bookings'
+    | '/admin/turfs'
+    | '/admin/users'
     | '/turfs/$id'
+    | '/admin'
     | '/owner/bookings'
     | '/owner/calendar'
     | '/owner/profile'
@@ -195,10 +259,16 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/admin'
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/admin/activity'
+    | '/admin/bookings'
+    | '/admin/turfs'
+    | '/admin/users'
     | '/turfs/$id'
+    | '/admin/'
     | '/_authenticated/owner/bookings'
     | '/_authenticated/owner/calendar'
     | '/_authenticated/owner/profile'
@@ -213,6 +283,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AdminRoute: typeof AdminRouteWithChildren
   BookingsRoute: typeof BookingsRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
@@ -235,6 +306,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bookings': {
       id: '/bookings'
       path: '/bookings'
@@ -255,6 +333,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bookings': {
+      id: '/admin/bookings'
+      path: '/bookings'
+      fullPath: '/admin/bookings'
+      preLoaderRoute: typeof AdminBookingsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/turfs': {
+      id: '/admin/turfs'
+      path: '/turfs'
+      fullPath: '/admin/turfs'
+      preLoaderRoute: typeof AdminTurfsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/users': {
+      id: '/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/turfs/$id': {
       id: '/turfs/$id'
@@ -357,9 +470,28 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
+interface AdminRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
+  AdminBookingsRoute: typeof AdminBookingsRoute
+  AdminTurfsRoute: typeof AdminTurfsRoute
+  AdminUsersRoute: typeof AdminUsersRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
+  AdminBookingsRoute: AdminBookingsRoute,
+  AdminTurfsRoute: AdminTurfsRoute,
+  AdminUsersRoute: AdminUsersRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AdminRoute: AdminRouteWithChildren,
   BookingsRoute: BookingsRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
