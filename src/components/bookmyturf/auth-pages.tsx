@@ -152,12 +152,21 @@ export function LoginPage() {
       setMessage(friendlyError(roleError));
       return;
     }
-    if (!roleRow) {
+    let role = roleRow?.role ?? null;
+    if (!role) {
+      // The role chosen at signup was never saved (signup returned before a session existed). Save it now.
+      const wanted: unknown = data.user.user_metadata?.["role"];
+      if (wanted === "player" || wanted === "owner") {
+        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", { p_role: wanted });
+        if (!grantError) role = granted;
+      }
+    }
+    if (!role) {
       setMessage("This account has no player or owner role yet. Create an account and choose one to continue.");
       return;
     }
     await refresh();
-    await navigate({ to: roleRow.role === "owner" ? "/owner" : "/" });
+    await navigate({ to: role === "owner" ? "/owner" : "/" });
   });
 
   return (

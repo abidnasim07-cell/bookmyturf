@@ -39,9 +39,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle(),
       supabase.from("user_roles").select("role").eq("user_id", data.user.id).maybeSingle(),
     ]);
+    let assignedRole = roleResult.data?.role ?? null;
+    if (!assignedRole) {
+      // Signup could not assign a role when email confirmation delayed the session.
+      // Apply the role chosen at signup now that the person is signed in.
+      const wanted: unknown = data.user.user_metadata?.["role"];
+      if (wanted === "player" || wanted === "owner") {
+        const { data: granted, error: grantError } = await supabase.rpc("assign_initial_role", { p_role: wanted });
+        if (!grantError) assignedRole = granted;
+      }
+    }
     setUser(data.user);
     setProfile(profileResult.data ?? null);
-    setRole(roleResult.data?.role ?? null);
+    setRole(assignedRole);
     setLoading(false);
   }, []);
 
