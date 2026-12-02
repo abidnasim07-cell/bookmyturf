@@ -35,6 +35,7 @@ export type Database = {
           total_amount: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           advance_paid?: number
           cancelled_at?: string | null
@@ -102,6 +103,7 @@ export type Database = {
           open_time: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           close_time?: string | null
           court_id: string
@@ -141,6 +143,7 @@ export type Database = {
           turf_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -183,6 +186,7 @@ export type Database = {
           period_start: string
           status: Database["public"]["Enums"]["payout_status"]
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -218,19 +222,20 @@ export type Database = {
       platform_settings: {
         Row: {
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           setting_key: string
-          setting_value: Json
+          setting_value: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
           setting_key?: string
-          setting_value?: Json
+          setting_value?: NonNullable<Json>
           updated_at?: string
           updated_by?: string | null
         }
@@ -257,6 +262,7 @@ export type Database = {
           start_time: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           court_id: string
           created_at?: string
@@ -300,6 +306,7 @@ export type Database = {
           phone: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -336,6 +343,7 @@ export type Database = {
           status: Database["public"]["Enums"]["turf_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           amenities?: string[]
@@ -386,6 +394,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           role: Database["public"]["Enums"]["user_role"]
@@ -409,7 +418,7 @@ export type Database = {
       }
       cancel_booking: { Args: { p_booking: string }; Returns: undefined }
       confirm_booking: { Args: { p_booking: string }; Returns: undefined }
-      expire_holds: { Args: never; Returns: number }
+      expire_holds: { Args: Record<PropertyKey, never>; Returns: number }
       get_court_slots: {
         Args: { p_court: string; p_date: string }
         Returns: {
@@ -440,7 +449,7 @@ export type Database = {
         Returns: string
       }
       my_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
       }
       owner_block_slot: {
