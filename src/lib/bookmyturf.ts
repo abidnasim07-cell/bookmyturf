@@ -57,6 +57,41 @@ export type Slot = {
   is_available: boolean;
 };
 
+export type BoardState = "open" | "online" | "manual" | "held" | "past";
+export type BoardSlot = { start: string; end: string; state: BoardState; label: string };
+export type CourtBoard = { courtId: string; courtName: string; turfName: string; slots: BoardSlot[] };
+
+type BoardBooking = Pick<Booking, "court_id" | "start_at" | "end_at" | "status" | "source" | "notes"> & {
+  playerName: string | null;
+};
+
+/** Decide how one slot looks on the owner's Today board. */
+export function boardSlotState(
+  slot: Pick<Slot, "slot_start" | "slot_end" | "price" | "is_available">,
+  bookings: BoardBooking[],
+  now: number,
+): BoardSlot {
+  const start = new Date(slot.slot_start).getTime();
+  const end = new Date(slot.slot_end).getTime();
+  const base = { start: slot.slot_start, end: slot.slot_end };
+  const booking = bookings.find(
+    (item) =>
+      item.status !== "cancelled" &&
+      new Date(item.start_at).getTime() < end &&
+      new Date(item.end_at).getTime() > start,
+  );
+  if (booking) {
+    if (booking.status === "held") return { ...base, state: "held", label: "Payment pending" };
+    if (booking.status === "blocked" || booking.source !== "online") {
+      return { ...base, state: "manual", label: booking.playerName || booking.notes || "Blocked" };
+    }
+    return { ...base, state: "online", label: booking.playerName || "Online booking" };
+  }
+  if (end <= now) return { ...base, state: "past", label: "Passed" };
+  if (!slot.is_available) return { ...base, state: "manual", label: "Blocked" };
+  return { ...base, state: "open", label: slot.price === null ? "No price" : formatInr(slot.price) };
+}
+
 export type DashboardSummary = {
   turfCount: number;
   todayBookingCount: number;
@@ -67,6 +102,7 @@ export type DashboardSummary = {
   balanceToday: number;
   nextBookings: OwnerBooking[];
   weeklyBookings: { day: string; count: number }[];
+  board: CourtBoard[];
   earningsWeek: number;
   earningsMonth: number;
 };
@@ -388,14 +424,24 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
     const time = new Date(booking.start_at).getTime();
     return time >= todayStart && time < todayEnd;
   });
-  const slotGroups = await Promise.all(
+  const courtSlots = await Promise.all(
     courts.map(async (court) => {
       const { data, error } = await supabase.rpc("get_slots", { p_court: court.id, p_date: today });
       if (error) throw error;
-      return data ?? [];
+      return { court, slots: data ?? [] };
     }),
   );
-  const allSlots = slotGroups.flat();
+  const allSlots = courtSlots.flatMap((item) => item.slots);
+  const turfNames = new Map(turfs.map((turf) => [turf.id, turf.name]));
+  const board: CourtBoard[] = courtSlots.map(({ court, slots }) => {
+    const courtBookings = activeBookings.filter((booking) => booking.court_id === court.id);
+    return {
+      courtId: court.id,
+      courtName: court.name,
+      turfName: turfNames.get(court.turf_id) ?? "Turf",
+      slots: slots.map((slot) => boardSlotState(slot, courtBookings, now)),
+    };
+  });
   const weekday = Number(formatInTimeZone(new Date(), INDIA_TIME_ZONE, "i"));
   const weekOffset = (weekday - 1 + 7) % 7;
   const thisWeekStart = shiftKolkataDate(today, -weekOffset);
@@ -430,6 +476,7 @@ export async function fetchOwnerDashboard(): Promise<DashboardSummary> {
     balanceToday: confirmedToday.reduce((sum, booking) => sum + Math.max(booking.total_amount - booking.advance_paid, 0), 0),
     nextBookings,
     weeklyBookings,
+    board,
     earningsWeek: confirmedWeek.reduce((sum, booking) => sum + booking.advance_paid - booking.commission_amount, 0),
     earningsMonth: confirmedMonth.reduce((sum, booking) => sum + booking.advance_paid - booking.commission_amount, 0),
   };
