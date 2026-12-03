@@ -2,8 +2,9 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Clock3, MapPin, Navigation, Share2, Timer } from "lucide-react";
+import { ArrowLeft, CalendarPlus, CheckCircle2, ChevronRight, Clock3, MapPin, Navigation, Share2 } from "lucide-react";
 
+import { MobileTabBar } from "@/components/bookmyturf/mobile-app";
 import { PlayerHeader } from "@/components/bookmyturf/player-pages";
 import {
   AlertDialog,
@@ -25,7 +26,7 @@ import {
   myBookingsQueryOptions,
   type MyBooking,
 } from "@/lib/bookmyturf";
-import { bookingCode, buildIcs, formatCountdown, mapsUrl, startsIn, ticketState, type TicketState } from "@/lib/tickets";
+import { bookingCode, buildIcs, isPaid, mapsUrl, startsIn, ticketState, type TicketState } from "@/lib/tickets";
 
 type Tab = "upcoming" | "past" | "cancelled";
 
@@ -36,7 +37,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 function tabOf(state: TicketState): Tab {
-  if (state === "payment" || state === "upcoming" || state === "live") return "upcoming";
+  if (state === "upcoming" || state === "live") return "upcoming";
   return state === "past" ? "past" : "cancelled";
 }
 
@@ -86,38 +87,12 @@ function DateBlock({ booking, tone }: { booking: MyBooking; tone: "live" | "quie
 
 function StateChip({ state }: { state: TicketState }) {
   const map: Record<TicketState, { text: string; className: string }> = {
-    payment: { text: "Payment pending", className: "bg-status-held/20 text-foreground" },
     upcoming: { text: "Confirmed", className: "bg-lime text-lime-foreground" },
     live: { text: "Happening now", className: "bg-forest text-forest-foreground" },
     past: { text: "Played", className: "bg-muted text-muted-foreground" },
     cancelled: { text: "Cancelled", className: "bg-muted text-muted-foreground" },
   };
   return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${map[state].className}`}>{map[state].text}</span>;
-}
-
-function PaymentCard({ booking, now }: { booking: MyBooking; now: number }) {
-  const left = new Date(booking.hold_expires_at ?? 0).getTime() - now;
-  return (
-    <Link
-      to="/checkout/$bookingId"
-      params={{ bookingId: booking.id }}
-      className="flex items-center gap-4 rounded-2xl border-2 border-status-held bg-status-held/10 p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-status-held/30">
-        <Timer className="size-5" aria-hidden="true" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block font-semibold">Finish payment to keep your slot</span>
-        <span className="block text-sm text-muted-foreground">
-          {booking.turfName} · {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)} · {formatInr(booking.total_amount)}
-        </span>
-      </span>
-      <span className="shrink-0 text-right">
-        <span className="tabular block text-lg font-bold">{formatCountdown(left)}</span>
-        <span className="block text-xs text-muted-foreground">left</span>
-      </span>
-    </Link>
-  );
 }
 
 function NextGame({ booking, now }: { booking: MyBooking; now: number }) {
@@ -184,38 +159,27 @@ function TicketRow({ booking, state }: { booking: MyBooking; state: TicketState 
 export function MyBookingsPage() {
   const { data: bookings, isPending, error } = useQuery(myBookingsQueryOptions());
   const [tab, setTab] = useState<Tab>("upcoming");
-  const hasPayment = Boolean(bookings?.some((item) => item.status === "held"));
-  const now = useNow(hasPayment);
-  const refresh = useRefreshBookings();
+  const now = useNow(false);
 
+  // Only paid bookings live here. A slot that was reserved but never paid is never listed.
   const rows = useMemo(
-    () => (bookings ?? []).map((booking) => ({ booking, state: ticketState(booking, now) })),
+    () => (bookings ?? []).filter(isPaid).map((booking) => ({ booking, state: ticketState(booking, now) })),
     [bookings, now],
   );
   const byTab = (id: Tab) => rows.filter((row) => tabOf(row.state) === id);
-  const upcoming = byTab("upcoming")
-    .filter((row) => row.state !== "payment")
-    .sort((a, b) => new Date(a.booking.start_at).getTime() - new Date(b.booking.start_at).getTime());
-  const payments = rows.filter((row) => row.state === "payment");
+  const upcoming = byTab("upcoming").sort((a, b) => new Date(a.booking.start_at).getTime() - new Date(b.booking.start_at).getTime());
   const visible =
     tab === "upcoming"
       ? upcoming
       : byTab(tab).sort((a, b) => new Date(b.booking.start_at).getTime() - new Date(a.booking.start_at).getTime());
   const hero = tab === "upcoming" ? upcoming[0] : undefined;
   const list = hero ? visible.slice(1) : visible;
-  const count = (id: Tab) => (id === "upcoming" ? upcoming.length + payments.length : byTab(id).length);
-
-  // A payment timer that just ran out leaves a stale held row; reload so the list matches the database.
-  const expiredCount = (bookings ?? []).filter((b) => b.status === "held" && ticketState(b, now) === "cancelled").length;
-  useEffect(() => {
-    if (expiredCount > 0) void refresh();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expiredCount]);
+  const count = (id: Tab) => byTab(id).length;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PlayerHeader />
-      <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 sm:px-8">
+      <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 pb-28 sm:px-8 md:pb-8">
         <h1 className="text-3xl font-bold">My bookings</h1>
 
         <div role="tablist" aria-label="Booking status" className="flex gap-2 overflow-x-auto">
@@ -243,12 +207,11 @@ export function MyBookingsPage() {
           <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
         ) : (
           <div role="tabpanel" className="space-y-4">
-            {tab === "upcoming" && payments.map((row) => <PaymentCard key={row.booking.id} booking={row.booking} now={now} />)}
-            {hero && <NextGame booking={hero.booking} now={now} />}
+                        {hero && <NextGame booking={hero.booking} now={now} />}
             {list.map((row) => (
               <TicketRow key={row.booking.id} booking={row.booking} state={row.state} />
             ))}
-            {!hero && !list.length && !(tab === "upcoming" && payments.length) && (
+            {!hero && !list.length && (
               <section className="rounded-2xl border border-dashed border-border py-14 text-center">
                 <p className="font-semibold">
                   {tab === "upcoming" ? "No games planned" : tab === "past" ? "No past games yet" : "Nothing cancelled"}
@@ -262,6 +225,7 @@ export function MyBookingsPage() {
           </div>
         )}
       </main>
+      <MobileTabBar />
     </div>
   );
 }
@@ -281,7 +245,7 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
   const now = useNow(false);
   const refresh = useRefreshBookings();
   const [confirming, setConfirming] = useState(false);
-  const booking = bookings?.find((item) => item.id === bookingId);
+  const booking = bookings?.find((item) => item.id === bookingId && isPaid(item));
   const state = booking ? ticketState(booking, now) : null;
 
   const cancel = useMutation({
@@ -328,7 +292,7 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PlayerHeader />
-      <main className="mx-auto max-w-xl space-y-5 px-5 py-6 sm:px-8">
+      <main className="mx-auto max-w-xl space-y-5 px-5 py-6 pb-28 sm:px-8 md:pb-6">
         <Link to="/bookings" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden="true" />
           My bookings
@@ -397,12 +361,6 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
               </dl>
             </article>
 
-            {state === "payment" && (
-              <Button asChild size="lg" className="w-full bg-forest text-forest-foreground hover:bg-forest/90">
-                <Link to="/checkout/$bookingId" params={{ bookingId: booking.id }}>Finish payment</Link>
-              </Button>
-            )}
-
             {(state === "upcoming" || state === "live" || state === "past") && (
               <div className="grid grid-cols-3 gap-2">
                 <Button asChild variant="outline" className="h-auto flex-col gap-1.5 py-3">
@@ -444,6 +402,7 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
           </>
         )}
       </main>
+      <MobileTabBar />
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent>

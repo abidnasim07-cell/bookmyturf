@@ -11,6 +11,7 @@ import {
   SiteFooter,
   type TurfFilter,
 } from "@/components/bookmyturf/home-sections";
+import { MobileHome } from "@/components/bookmyturf/mobile-app";
 import { PlayerHeader, TurfGrid } from "@/components/bookmyturf/player-pages";
 import { publicTurfsQueryOptions, type TurfListing } from "@/lib/bookmyturf";
 
@@ -54,6 +55,8 @@ function Index() {
   const [searchedCity, setSearchedCity] = useState("Kolkata");
   const [searchedSport, setSearchedSport] = useState("All sports");
   const [filter, setFilter] = useState<TurfFilter>("all");
+  const [mobileSearch, setMobileSearch] = useState("");
+  const [mobileArea, setMobileArea] = useState("");
 
   const { data, isPending, error } = useQuery(publicTurfsQueryOptions(searchedCity, searchedSport));
   const visible = useMemo(() => data?.filter((listing) => matchesFilter(listing, filter)), [data, filter]);
@@ -68,7 +71,22 @@ function Index() {
   const count = visible?.length ?? 0;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <>
+      <MobileHome
+        listings={data}
+        isPending={isPending}
+        error={error}
+        search={mobileSearch}
+        onSearch={setMobileSearch}
+        sport={searchedSport}
+        onSport={(value) => {
+          setSport(value);
+          setSearchedSport(value);
+        }}
+        area={mobileArea}
+        onArea={setMobileArea}
+      />
+      <div className="hidden min-h-screen bg-background text-foreground md:block">
       <PlayerHeader />
 
       <main>
@@ -121,6 +139,7 @@ function Index() {
       </main>
 
       <SiteFooter />
-    </div>
+      </div>
+    </>
   );
 }

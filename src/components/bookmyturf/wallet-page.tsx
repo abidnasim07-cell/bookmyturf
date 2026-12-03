@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { MobileTabBar } from "@/components/bookmyturf/mobile-app";
 import { PlayerHeader } from "@/components/bookmyturf/player-pages";
 import { formatInr, formatKolkataDate, formatKolkataTime, friendlyError } from "@/lib/bookmyturf";
 import { WALLET_KIND_LABEL, walletQueryOptions, walletTransactionsQueryOptions } from "@/lib/wallet";
@@ -21,7 +22,7 @@ export function WalletPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <PlayerHeader />
-      <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8">
+      <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 pb-28 sm:px-8 md:pb-8">
         <section aria-labelledby="wallet-title" className="rounded-3xl bg-forest p-6 text-forest-foreground sm:p-8">
           <div className="flex items-center gap-3">
             <span className="flex size-10 items-center justify-center rounded-xl bg-lime text-lime-foreground">
@@ -77,6 +78,7 @@ export function WalletPage() {
           )}
         </section>
       </main>
+      <MobileTabBar />
     </div>
   );
 }

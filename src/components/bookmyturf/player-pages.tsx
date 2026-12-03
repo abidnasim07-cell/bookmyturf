@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { ArrowLeft, ArrowRight, CircleDot, LogOut, MapPin, Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { MobileTurfFlow } from "@/components/bookmyturf/mobile-app";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -261,6 +262,10 @@ export function TurfPublicPage({ id }: { id: string }) {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      <div className="md:hidden">
+        <MobileTurfFlow detail={detail} />
+      </div>
+      <div className="hidden md:block">
       <PlayerHeader />
       <main className="mx-auto max-w-7xl space-y-8 px-5 py-8 sm:px-8">
         <Button asChild variant="ghost" size="sm"><Link to="/"><ArrowLeft aria-hidden="true" />All turfs</Link></Button>
@@ -400,6 +405,7 @@ export function TurfPublicPage({ id }: { id: string }) {
           </aside>
         </div>
       </main>
+      </div>
     </div>
   );
 }

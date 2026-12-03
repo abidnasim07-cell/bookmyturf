@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Clock3, CreditCard, Wallet } from "lucide-react";
+import { ArrowLeft, Clock3, CreditCard, Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
 import { PlayerHeader } from "@/components/bookmyturf/player-pages";
@@ -90,6 +90,16 @@ export function CheckoutPage({ bookingId }: { bookingId: string }) {
     <div className="min-h-screen bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-xl space-y-6 px-5 py-8 sm:px-8">
+        {booking?.turfId && booking.status === "held" && (
+          <Link
+            to="/turfs/$id"
+            params={{ id: booking.turfId }}
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            Back to slots
+          </Link>
+        )}
         <h1 className="text-3xl font-bold">Checkout</h1>
 
         {bookings.isPending ? (

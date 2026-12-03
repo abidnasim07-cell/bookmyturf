@@ -5,14 +5,16 @@ export function bookingCode(id: string): string {
   return `BMT-${id.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
 }
 
-export type TicketState = "payment" | "upcoming" | "live" | "past" | "cancelled";
+export type TicketState = "upcoming" | "live" | "past" | "cancelled";
+
+/** A booking only counts once it has been paid for. Reserved-but-unpaid slots are never shown to the player. */
+export function isPaid(booking: MyBooking): boolean {
+  return booking.confirmed_at !== null;
+}
 
 export function ticketState(booking: MyBooking, now: number): TicketState {
   if (booking.status === "cancelled") return "cancelled";
-  if (booking.status === "held") {
-    const expires = booking.hold_expires_at ? new Date(booking.hold_expires_at).getTime() : 0;
-    return expires > now ? "payment" : "cancelled";
-  }
+  if (booking.status === "held") return "cancelled";
   const start = new Date(booking.start_at).getTime();
   const end = new Date(booking.end_at).getTime();
   if (now >= end) return "past";
