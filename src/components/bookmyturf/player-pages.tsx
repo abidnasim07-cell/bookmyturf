@@ -238,16 +238,16 @@ export function TurfPublicPage({ id }: { id: string }) {
     mutationFn: (slot: Slot) => holdSlot(court!.id, slot.slot_start, slot.slot_end),
     onSuccess: async (result, slot) => {
       if (slot.price !== null && result.total !== slot.price) {
-        toast.warning(`The price for this slot is now ${formatInr(result.total)}. Check My bookings before you continue.`);
+        toast.warning(`The price for this slot is now ${formatInr(result.total)}. Check it before you pay.`);
       } else {
-        toast.success("Slot held for 10 minutes.");
+        toast.success("Slot reserved for you for 5 minutes.");
       }
       setSelected(null);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["player-slots"] }),
         queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
       ]);
-      await navigate({ to: "/bookings" });
+      await navigate({ to: "/checkout/$bookingId", params: { bookingId: result.id } });
     },
     onError: async (error) => {
       toast.error(friendlyError(error));
@@ -400,9 +400,9 @@ export function TurfPublicPage({ id }: { id: string }) {
                             {selected.price !== null && <span className="font-semibold"> · {formatInr(selected.price)}</span>}
                           </p>
                           <Button className="w-full" disabled={hold.isPending} onClick={() => hold.mutate(selected)}>
-                            {hold.isPending ? "Holding slot…" : "Hold this slot"}
+                            {hold.isPending ? "Reserving…" : "Book this slot"}
                           </Button>
-                          <p className="text-xs text-muted-foreground">The slot is held for 10 minutes.</p>
+                          <p className="text-xs text-muted-foreground">Next you choose how to pay. The slot is reserved only for you for 5 minutes, then it opens for everyone.</p>
                         </div>
                       )}
                     </>
@@ -496,7 +496,7 @@ export function MyBookingsPage() {
       <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 sm:px-8">
         <div>
           <h1 className="text-3xl font-bold">My bookings</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Held and confirmed slots, in Kolkata time.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Reserved and confirmed slots, in Kolkata time.</p>
         </div>
         {isPending ? (
           <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading bookings…</p>
@@ -527,7 +527,7 @@ export function MyBookingsPage() {
                     {activeHold && booking.hold_expires_at && (
                       <p className="flex items-center gap-1.5 text-sm">
                         <Clock3 className="size-4" aria-hidden="true" />
-                        Held for {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
+                        Reserved for you for {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
                       </p>
                     )}
                   </div>

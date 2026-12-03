@@ -175,7 +175,7 @@ export function PromoBanner() {
 const FAQ = [
   {
     q: "How do I book a turf?",
-    a: "Pick a turf, choose a court and a date, then select an open slot. We hold it for you for 10 minutes. You can find it any time under My bookings.",
+    a: "Pick a turf, choose a court and a date, then select an open slot. Press Book and the slot is reserved only for you for 5 minutes while you pay from your wallet. If you do not pay, it opens for everyone again.",
   },
   {
     q: "Can I cancel or reschedule a booking?",
