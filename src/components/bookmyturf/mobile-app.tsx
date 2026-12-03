@@ -95,6 +95,36 @@ function TopBar({ title, onBack, backTo }: { title: string; onBack?: () => void;
 
 const CATEGORIES = ["Football", "Cricket", "Badminton", "Pickleball", "Tennis"];
 
+/** Free-to-use photos from Unsplash (Unsplash License). If one cannot load, the illustrated tile underneath shows instead. */
+const CATEGORY_PHOTO: Record<string, string> = {
+  Football: "photo-1605160432130-eb20382fc58f",
+  Cricket: "photo-1531415074968-036ba1b575da",
+  Badminton: "photo-1521537634581-0dced2fee2ef",
+  Pickleball: "photo-1659318006095-4d44845f3a1b",
+  Tennis: "photo-1602211847326-dd96f7c45f10",
+};
+
+function CategoryTile({ name }: { name: string }) {
+  const [failed, setFailed] = useState(false);
+  const photo = CATEGORY_PHOTO[name];
+  return (
+    <>
+      <SportArt sport={name} className="absolute inset-0 size-full" />
+      {photo && !failed && (
+        <img
+          src={`https://images.unsplash.com/${photo}?auto=format&fit=crop&w=320&h=420&q=70`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
+    </>
+  );
+}
+
 function priceLine(listing: TurfListing): string {
   const minutes = listing.courts[0]?.slot_minutes ?? 60;
   return listing.fromPrice === null ? "Price on request" : `${formatInr(listing.fromPrice)} / ${minutes} min`;
@@ -201,7 +231,7 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
                   (active ? "ring-4 ring-lime" : "")
                 }
               >
-                <SportArt sport={name} className="absolute inset-0 size-full" />
+                <CategoryTile name={name} />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3 pb-2.5 pt-8 text-sm font-semibold text-white">{name}</span>
               </button>
             );
