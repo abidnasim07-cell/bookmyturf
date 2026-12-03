@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { MyBookingsPage } from "@/components/bookmyturf/player-pages";
+import { MyBookingsPage } from "@/components/bookmyturf/booking-pages";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/bookings")({

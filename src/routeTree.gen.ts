@@ -23,6 +23,7 @@ import { Route as AdminTurfsRouteImport } from './routes/admin.turfs'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminWalletsRouteImport } from './routes/admin.wallets'
 import { Route as CheckoutBookingIdRouteImport } from './routes/checkout.$bookingId'
+import { Route as TicketBookingIdRouteImport } from './routes/ticket.$bookingId'
 import { Route as TurfsIdRouteImport } from './routes/turfs.$id'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated.owner.index'
 import { Route as AuthenticatedOwnerBookingsRouteImport } from './routes/_authenticated.owner.bookings'
@@ -103,6 +104,11 @@ const CheckoutBookingIdRoute = CheckoutBookingIdRouteImport.update({
   path: '/checkout/$bookingId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TicketBookingIdRoute = TicketBookingIdRouteImport.update({
+  id: '/ticket/$bookingId',
+  path: '/ticket/$bookingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TurfsIdRoute = TurfsIdRouteImport.update({
   id: '/turfs/$id',
   path: '/turfs/$id',
@@ -175,6 +181,7 @@ export interface FileRoutesByFullPath {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallets': typeof AdminWalletsRoute
   '/checkout/$bookingId': typeof CheckoutBookingIdRoute
+  '/ticket/$bookingId': typeof TicketBookingIdRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallets': typeof AdminWalletsRoute
   '/checkout/$bookingId': typeof CheckoutBookingIdRoute
+  '/ticket/$bookingId': typeof TicketBookingIdRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -226,6 +234,7 @@ export interface FileRoutesById {
   '/admin/users': typeof AdminUsersRoute
   '/admin/wallets': typeof AdminWalletsRoute
   '/checkout/$bookingId': typeof CheckoutBookingIdRoute
+  '/ticket/$bookingId': typeof TicketBookingIdRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -253,6 +262,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallets'
     | '/checkout/$bookingId'
+    | '/ticket/$bookingId'
     | '/turfs/$id'
     | '/admin/'
     | '/owner/bookings'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallets'
     | '/checkout/$bookingId'
+    | '/ticket/$bookingId'
     | '/turfs/$id'
     | '/admin'
     | '/owner/bookings'
@@ -303,6 +314,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/admin/wallets'
     | '/checkout/$bookingId'
+    | '/ticket/$bookingId'
     | '/turfs/$id'
     | '/admin/'
     | '/_authenticated/owner/bookings'
@@ -325,6 +337,7 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   WalletRoute: typeof WalletRoute
   CheckoutBookingIdRoute: typeof CheckoutBookingIdRoute
+  TicketBookingIdRoute: typeof TicketBookingIdRoute
   TurfsIdRoute: typeof TurfsIdRoute
 }
 
@@ -426,6 +439,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout/$bookingId'
       fullPath: '/checkout/$bookingId'
       preLoaderRoute: typeof CheckoutBookingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ticket/$bookingId': {
+      id: '/ticket/$bookingId'
+      path: '/ticket/$bookingId'
+      fullPath: '/ticket/$bookingId'
+      preLoaderRoute: typeof TicketBookingIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/turfs/$id': {
@@ -558,6 +578,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   WalletRoute: WalletRoute,
   CheckoutBookingIdRoute: CheckoutBookingIdRoute,
+  TicketBookingIdRoute: TicketBookingIdRoute,
   TurfsIdRoute: TurfsIdRoute,
 }
 export const routeTree = rootRouteImport

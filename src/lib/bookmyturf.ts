@@ -524,7 +524,18 @@ export async function removeTurfPhoto(publicUrl: string): Promise<void> {
   const { error } = await supabase.storage.from("turf-photos").remove([decodeURIComponent(encodedPath)]);
   if (error) throw error;
 }
-export type MyBooking = Booking & { courtName: string; turfId: string; turfName: string };
+export type MyBooking = Booking & {
+  courtName: string;
+  courtSports: string[];
+  turfId: string;
+  turfName: string;
+  turfAddress: string;
+  turfArea: string;
+  turfCity: string;
+  turfPhoto: string | null;
+  turfLat: number | null;
+  turfLng: number | null;
+};
 
 export function playerSlotQueryOptions(courtId: string, date: string) {
   return queryOptions({
@@ -559,15 +570,22 @@ export async function fetchMyBookings(): Promise<MyBooking[]> {
   const userId = await requireUserId();
   const { data, error } = await supabase
     .from("bookings")
-    .select("*, courts(name, turf_id, turfs(id, name))")
+    .select("*, courts(name, sports, turf_id, turfs(id, name, address, area, city, photos, latitude, longitude))")
     .eq("player_id", userId)
     .order("start_at", { ascending: false });
   if (error) throw error;
   return (data ?? []).map(({ courts, ...booking }) => ({
     ...booking,
     courtName: courts?.name ?? "Court",
+    courtSports: courts?.sports ?? [],
     turfId: courts?.turfs?.id ?? "",
     turfName: courts?.turfs?.name ?? "Turf",
+    turfAddress: courts?.turfs?.address ?? "",
+    turfArea: courts?.turfs?.area ?? "",
+    turfCity: courts?.turfs?.city ?? "",
+    turfPhoto: courts?.turfs?.photos?.[0] ?? null,
+    turfLat: courts?.turfs?.latitude ?? null,
+    turfLng: courts?.turfs?.longitude ?? null,
   }));
 }
 

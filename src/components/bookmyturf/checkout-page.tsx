@@ -64,6 +64,7 @@ export function CheckoutPage({ bookingId }: { bookingId: string }) {
     onSuccess: async (balance) => {
       toast.success(`Booking confirmed. Wallet balance is now ${formatInr(balance)}.`);
       await refresh();
+      await navigate({ to: "/ticket/$bookingId", params: { bookingId }, replace: true });
     },
     onError: async (error) => {
       toast.error(friendlyError(error));

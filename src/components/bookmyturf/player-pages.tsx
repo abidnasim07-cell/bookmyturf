@@ -2,39 +2,26 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CircleDot, Clock3, LogOut, MapPin, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleDot, LogOut, MapPin, Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
-  cancelMyBooking,
   formatInr,
   formatKolkataDate,
   formatKolkataTime,
   friendlyError,
   holdSlot,
-  myBookingsQueryOptions,
   playerSlotQueryOptions,
   todayInKolkata,
   turfDetailQueryOptions,
-  type MyBooking,
   type Slot,
   type TurfListing,
 } from "@/lib/bookmyturf";
-import { payBookingFromWallet, walletQueryOptions } from "@/lib/wallet";
+import { walletQueryOptions } from "@/lib/wallet";
 
 function WalletChip({ userId }: { userId: string }) {
   const { data: balance } = useQuery(walletQueryOptions(userId));
@@ -413,174 +400,6 @@ export function TurfPublicPage({ id }: { id: string }) {
           </aside>
         </div>
       </main>
-    </div>
-  );
-}
-
-function formatCountdown(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
-function bookingStatusLabel(booking: MyBooking, now: number): { label: string; className: string } {
-  if (booking.status === "held") {
-    const expired = booking.hold_expires_at ? new Date(booking.hold_expires_at).getTime() <= now : false;
-    return expired
-      ? { label: "Hold expired", className: "bg-muted text-muted-foreground" }
-      : { label: "Held", className: "bg-status-held/15 text-foreground" };
-  }
-  if (booking.status === "confirmed") return { label: "Confirmed", className: "bg-status-online/10 text-status-online" };
-  return { label: "Cancelled", className: "bg-muted text-muted-foreground" };
-}
-
-export function MyBookingsPage() {
-  const { data: bookings, isPending, error } = useQuery(myBookingsQueryOptions());
-  const queryClient = useQueryClient();
-  const [cancelling, setCancelling] = useState<MyBooking | null>(null);
-  const [now, setNow] = useState(() => Date.now());
-  const hasActiveHold = Boolean(
-    bookings?.some((item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() > now),
-  );
-  useEffect(() => {
-    if (!hasActiveHold) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [hasActiveHold]);
-  useEffect(() => {
-    // When a hold runs out, reload so the list and the slot calendar match the database.
-    if (!bookings) return;
-    const stale = bookings.some(
-      (item) => item.status === "held" && item.hold_expires_at && new Date(item.hold_expires_at).getTime() <= now,
-    );
-    if (stale) void queryClient.invalidateQueries({ queryKey: ["player-slots"] });
-  }, [bookings, now, queryClient]);
-
-  const { user } = useAuth();
-  const { data: balance } = useQuery({ ...walletQueryOptions(user?.id ?? ""), enabled: Boolean(user) });
-  const refreshMoney = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
-      queryClient.invalidateQueries({ queryKey: ["player-slots"] }),
-      queryClient.invalidateQueries({ queryKey: ["wallet"] }),
-      queryClient.invalidateQueries({ queryKey: ["wallet-transactions"] }),
-    ]);
-
-  const pay = useMutation({
-    mutationFn: (booking: MyBooking) => payBookingFromWallet(booking.id),
-    onSuccess: async (newBalance) => {
-      toast.success(`Booking confirmed. Wallet balance is now ${formatInr(newBalance)}.`);
-      await refreshMoney();
-    },
-    onError: async (mutationError) => {
-      toast.error(friendlyError(mutationError));
-      await refreshMoney();
-    },
-  });
-
-  const cancel = useMutation({
-    mutationFn: (booking: MyBooking) => cancelMyBooking(booking.id),
-    onSuccess: async (_result, booking) => {
-      toast.success(booking.status === "confirmed" ? `Booking cancelled. ${formatInr(booking.total_amount)} is back in your wallet.` : "Booking cancelled.");
-      setCancelling(null);
-      await refreshMoney();
-    },
-    onError: (mutationError) => {
-      toast.error(friendlyError(mutationError));
-      setCancelling(null);
-    },
-  });
-
-  return (
-    <div className="min-h-screen bg-background text-foreground">
-      <PlayerHeader />
-      <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 sm:px-8">
-        <div>
-          <h1 className="text-3xl font-bold">My bookings</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Reserved and confirmed slots, in Kolkata time.</p>
-        </div>
-        {isPending ? (
-          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading bookings…</p>
-        ) : error ? (
-          <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
-        ) : !bookings?.length ? (
-          <section className="border-y border-border py-12 text-center">
-            <p className="font-semibold">No bookings yet</p>
-            <Button asChild className="mt-4"><Link to="/">Find a turf</Link></Button>
-          </section>
-        ) : (
-          <div className="divide-y divide-border border-y border-border">
-            {bookings.map((booking) => {
-              const status = bookingStatusLabel(booking, now);
-              const activeHold = booking.status === "held" && status.label === "Held";
-              const cancellable = (activeHold || booking.status === "confirmed") && new Date(booking.start_at).getTime() > now;
-              return (
-                <article key={booking.id} className="flex flex-wrap items-start justify-between gap-4 py-4">
-                  <div className="min-w-0 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Link to="/turfs/$id" params={{ id: booking.turfId }} className="font-semibold hover:underline">{booking.turfName}</Link>
-                      <Badge className={status.className}>{status.label}</Badge>
-                    </div>
-                    <p className="text-sm text-muted-foreground">{booking.courtName}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {formatKolkataDate(booking.start_at)} · {formatKolkataTime(booking.start_at)}–{formatKolkataTime(booking.end_at)}
-                    </p>
-                    {activeHold && booking.hold_expires_at && (
-                      <p className="flex items-center gap-1.5 text-sm">
-                        <Clock3 className="size-4" aria-hidden="true" />
-                        Reserved for you for {formatCountdown(new Date(booking.hold_expires_at).getTime() - now)} more
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-2 text-sm">
-                    <p className="font-semibold">{formatInr(booking.total_amount)}</p>
-                    {activeHold && (
-                      balance !== undefined && balance < booking.total_amount ? (
-                        <div className="flex flex-col items-end gap-1">
-                          <Button size="sm" disabled>Pay {formatInr(booking.total_amount)}</Button>
-                          <p className="max-w-44 text-right text-xs text-muted-foreground">
-                            Wallet has {formatInr(balance)}. <Link to="/wallet" className="font-medium text-primary underline">Add money</Link>
-                          </p>
-                        </div>
-                      ) : (
-                        <Button
-                          size="sm"
-                          className="bg-forest text-forest-foreground hover:bg-forest/90"
-                          disabled={pay.isPending}
-                          onClick={() => pay.mutate(booking)}
-                        >
-                          {pay.isPending && pay.variables?.id === booking.id ? "Paying…" : `Pay ${formatInr(booking.total_amount)} from wallet`}
-                        </Button>
-                      )
-                    )}
-                    {cancellable && (
-                      <Button variant="outline" size="sm" onClick={() => setCancelling(booking)}>Cancel</Button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </main>
-
-      <AlertDialog open={Boolean(cancelling)} onOpenChange={(open) => { if (!open) setCancelling(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {cancelling
-                ? `${cancelling.turfName} · ${formatKolkataDate(cancelling.start_at)} · ${formatKolkataTime(cancelling.start_at)}. The slot will open up for other players.${cancelling.status === "confirmed" ? ` ${formatInr(cancelling.total_amount)} will be refunded to your wallet.` : ""}`
-                : ""}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep booking</AlertDialogCancel>
-            <AlertDialogAction disabled={cancel.isPending} onClick={() => cancelling && cancel.mutate(cancelling)}>
-              Cancel booking
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }
