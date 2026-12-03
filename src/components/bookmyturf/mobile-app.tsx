@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { SportArt } from "@/components/bookmyturf/sport-art";
 import {
   formatInr,
   formatKolkataDate,
@@ -92,14 +93,7 @@ function TopBar({ title, onBack, backTo }: { title: string; onBack?: () => void;
   );
 }
 
-const SPORT_ART: Record<string, { emoji: string; from: string }> = {
-  Football: { emoji: "⚽", from: "from-emerald-900" },
-  Cricket: { emoji: "🏏", from: "from-lime-900" },
-  Badminton: { emoji: "🏸", from: "from-teal-900" },
-  Pickleball: { emoji: "🏓", from: "from-green-900" },
-  Tennis: { emoji: "🎾", from: "from-emerald-800" },
-};
-const CATEGORIES = Object.keys(SPORT_ART);
+const CATEGORIES = ["Football", "Cricket", "Badminton", "Pickleball", "Tennis"];
 
 function priceLine(listing: TurfListing): string {
   const minutes = listing.courts[0]?.slot_minutes ?? 60;
@@ -203,13 +197,12 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
                 aria-pressed={active}
                 onClick={() => onSport(active ? "All sports" : name)}
                 className={
-                  "relative h-32 w-24 shrink-0 snap-start overflow-hidden rounded-2xl bg-gradient-to-b to-forest text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
-                  SPORT_ART[name]!.from +
-                  (active ? " ring-4 ring-lime" : "")
+                  "relative h-36 w-28 shrink-0 snap-start overflow-hidden rounded-2xl bg-forest text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
+                  (active ? "ring-4 ring-lime" : "")
                 }
               >
-                <span className="absolute inset-x-0 top-5 text-center text-5xl" aria-hidden="true">{SPORT_ART[name]!.emoji}</span>
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 pb-2.5 pt-6 text-sm font-semibold text-white">{name}</span>
+                <SportArt sport={name} className="absolute inset-0 size-full" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-3 pb-2.5 pt-8 text-sm font-semibold text-white">{name}</span>
               </button>
             );
           })}
