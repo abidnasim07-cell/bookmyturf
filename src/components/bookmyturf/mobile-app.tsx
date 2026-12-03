@@ -37,7 +37,6 @@ import {
   type TurfDetail,
   type TurfListing,
 } from "@/lib/bookmyturf";
-import { walletQueryOptions } from "@/lib/wallet";
 import type { CSSProperties } from "react";
 import { MobileTurfStripSkeleton, SlotGridSkeleton } from "@/components/bookmyturf/skeletons";
 
@@ -157,26 +156,6 @@ type MobileHomeProps = {
   onArea: (value: string) => void;
 };
 
-function HomeWalletChip() {
-  const { user, role, loading } = useAuth();
-  const { data: balance } = useQuery({ ...walletQueryOptions(user?.id ?? ""), enabled: Boolean(user) && role === "player" });
-  if (loading) return null;
-  if (!user) {
-    return (
-      <Link to="/login" className="rounded-full bg-forest px-4 py-2 text-sm font-semibold text-forest-foreground">
-        Sign in
-      </Link>
-    );
-  }
-  if (role !== "player") return null;
-  return (
-    <Link to="/wallet" className="flex min-h-11 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold shadow-sm">
-      <Wallet className="size-4" aria-hidden="true" />
-      <span className="tabular">{balance === undefined ? "…" : formatInr(balance)}</span>
-    </Link>
-  );
-}
-
 export function MobileHome({ listings, isPending, error, search, onSearch, sport, onSport, area, onArea }: MobileHomeProps) {
   const areas = useMemo(
     () => [...new Set((listings ?? []).map((item) => item.turf.area).filter(Boolean))].sort(),
@@ -192,12 +171,11 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
   return (
     <div className="min-h-dvh bg-background pb-28 text-foreground md:hidden">
       <div className="rounded-b-[2rem] bg-gradient-to-b from-lime/70 via-lime/25 to-background px-5 pb-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex items-center">
           <span className="flex items-center gap-2 font-bold">
             <LogoMark />
             BookMyTurf
           </span>
-          <HomeWalletChip />
         </div>
         <h1 className="sr-only">Find and book a sports turf</h1>
         <form role="search" onSubmit={(event) => event.preventDefault()} className="flex items-center gap-3 rounded-full bg-card p-1.5 shadow-sm">
