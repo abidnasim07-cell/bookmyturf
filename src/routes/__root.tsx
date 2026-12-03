@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -129,6 +130,27 @@ function RootShell({ children }: { children: ReactNode }) {
 
 let vercelAnalyticsInjected = false;
 
+/** Thin lime bar under the status bar while a navigation is loading. */
+function RouteProgress() {
+  const busy = useRouterState({ select: (s) => s.isLoading || s.status === "pending" });
+  if (!busy) return null;
+  return (
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[100] h-0.5 overflow-hidden">
+      <div className="route-bar h-full w-full bg-lime" />
+    </div>
+  );
+}
+
+/** Fades each new page in; keyed by path so it replays on navigation. */
+function PageTransition() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  return (
+    <div key={path} className="page-in">
+      <Outlet />
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
@@ -142,7 +164,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-        <Outlet />
+        <RouteProgress />
+        <PageTransition />
         <Toaster position="top-center" richColors />
       </AuthProvider>
     </QueryClientProvider>

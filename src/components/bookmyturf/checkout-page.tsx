@@ -16,6 +16,7 @@ import {
   myBookingsQueryOptions,
 } from "@/lib/bookmyturf";
 import { payBookingFromWallet, walletQueryOptions } from "@/lib/wallet";
+import { CheckoutSkeleton } from "@/components/bookmyturf/skeletons";
 
 function formatCountdown(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
@@ -103,7 +104,7 @@ export function CheckoutPage({ bookingId }: { bookingId: string }) {
         <h1 className="text-3xl font-bold">Checkout</h1>
 
         {bookings.isPending ? (
-          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading your booking…</p>
+          <CheckoutSkeleton />
         ) : bookings.error ? (
           <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(bookings.error)}</p>
         ) : !booking ? (

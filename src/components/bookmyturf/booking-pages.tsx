@@ -27,6 +27,7 @@ import {
   type MyBooking,
 } from "@/lib/bookmyturf";
 import { bookingCode, buildIcs, isPaid, mapsUrl, startsIn, ticketState, type TicketState } from "@/lib/tickets";
+import { BookingsSkeleton, TicketSkeleton } from "@/components/bookmyturf/skeletons";
 
 type Tab = "upcoming" | "past" | "cancelled";
 
@@ -202,7 +203,7 @@ export function MyBookingsPage() {
         </div>
 
         {isPending ? (
-          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading bookings…</p>
+          <BookingsSkeleton />
         ) : error ? (
           <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
         ) : (
@@ -299,7 +300,7 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
         </Link>
 
         {isPending ? (
-          <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading your ticket…</p>
+          <TicketSkeleton />
         ) : error ? (
           <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
         ) : !booking || !state ? (

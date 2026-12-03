@@ -22,6 +22,7 @@ import {
 } from "@/lib/admin";
 import { formatInr, formatKolkataDate, formatKolkataTime, friendlyError } from "@/lib/bookmyturf";
 import { WALLET_KIND_LABEL, type WalletTransactionKind } from "@/lib/wallet";
+import { RowsSkeleton } from "@/components/bookmyturf/skeletons";
 
 const MAX_AMOUNT = 50000;
 
@@ -178,7 +179,7 @@ function HistoryList({ wallet }: { wallet: AdminWallet }) {
       </DialogHeader>
       <div className="max-h-96 overflow-y-auto">
         {isPending ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Loading history…</p>
+          <RowsSkeleton label="Loading history" count={4} />
         ) : error ? (
           <p role="alert" className="py-8 text-center text-sm text-destructive">{friendlyError(error)}</p>
         ) : !data.length ? (
@@ -234,7 +235,7 @@ export function AdminWalletsPage() {
         />
       </div>
       {isPending ? (
-        <p className="border-y border-border py-10 text-center text-sm text-muted-foreground">Loading wallets…</p>
+        <RowsSkeleton label="Loading wallets" />
       ) : error ? (
         <p role="alert" className="border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(error)}</p>
       ) : !data.length ? (

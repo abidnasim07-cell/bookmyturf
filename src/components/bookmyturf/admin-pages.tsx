@@ -29,6 +29,7 @@ import {
   type TurfStatus,
 } from "@/lib/admin";
 import { formatInr, formatKolkataDate, formatKolkataTime, friendlyError } from "@/lib/bookmyturf";
+import { RowsSkeleton, StatsSkeleton } from "@/components/bookmyturf/skeletons";
 
 const when = (value: string) => `${formatKolkataDate(value)} · ${formatKolkataTime(value)}`;
 
@@ -154,7 +155,7 @@ function Figure({ label, value, hint }: { label: string; value: string | number;
 
 export function AdminOverviewPage() {
   const { data, isPending, error } = useQuery(adminOverviewQueryOptions());
-  if (isPending) return <Notice>Loading overview…</Notice>;
+  if (isPending) return <StatsSkeleton />;
   if (error) return <Notice tone="error">{friendlyError(error)}</Notice>;
   const pending = data.turfs.pending ?? 0;
   return (
@@ -227,7 +228,7 @@ export function AdminTurfsPage() {
         ]}
       />
       {isPending ? (
-        <Notice>Loading turfs…</Notice>
+        <RowsSkeleton label="Loading turfs" />
       ) : error ? (
         <Notice tone="error">{friendlyError(error)}</Notice>
       ) : !data.length ? (
@@ -349,7 +350,7 @@ export function AdminBookingsPage() {
         </div>
       </div>
       {isPending ? (
-        <Notice>Loading bookings…</Notice>
+        <RowsSkeleton label="Loading bookings" />
       ) : error ? (
         <Notice tone="error">{friendlyError(error)}</Notice>
       ) : !data.length ? (
@@ -418,7 +419,7 @@ export function AdminUsersPage() {
         ]}
       />
       {isPending ? (
-        <Notice>Loading users…</Notice>
+        <RowsSkeleton label="Loading users" />
       ) : error ? (
         <Notice tone="error">{friendlyError(error)}</Notice>
       ) : !data.length ? (
@@ -477,7 +478,7 @@ export function AdminActivityPage() {
     <>
       <PageHeader title="Activity" description="Every change made from this console. Entries cannot be edited or deleted." />
       {isPending ? (
-        <Notice>Loading activity…</Notice>
+        <RowsSkeleton label="Loading activity" />
       ) : error ? (
         <Notice tone="error">{friendlyError(error)}</Notice>
       ) : !data.length ? (

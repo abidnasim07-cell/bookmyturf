@@ -1,7 +1,8 @@
 import { cn } from "@/lib/utils";
 
+/** Grey placeholder block with a light sweep (the sweep is skipped for reduced motion). */
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("animate-pulse rounded-md bg-primary/10", className)} {...props} />;
+  return <div aria-hidden="true" className={cn("skeleton rounded-md", className)} {...props} />;
 }
 
 export { Skeleton };

@@ -7,6 +7,7 @@ import { MobileTabBar } from "@/components/bookmyturf/mobile-app";
 import { PlayerHeader } from "@/components/bookmyturf/player-pages";
 import { formatInr, formatKolkataDate, formatKolkataTime, friendlyError } from "@/lib/bookmyturf";
 import { WALLET_KIND_LABEL, walletQueryOptions, walletTransactionsQueryOptions } from "@/lib/wallet";
+import { RowsSkeleton } from "@/components/bookmyturf/skeletons";
 
 // Until online payments are added, the BookMyTurf team credits wallets by hand.
 // Replace this text with your payment details (UPI ID, phone number) when you are ready to share them.
@@ -45,7 +46,7 @@ export function WalletPage() {
         <section aria-labelledby="history-title">
           <h2 id="history-title" className="text-xl font-bold">History</h2>
           {history.isPending ? (
-            <p className="mt-4 border-y border-border py-10 text-center text-sm text-muted-foreground">Loading history…</p>
+            <div className="mt-4"><RowsSkeleton label="Loading history" /></div>
           ) : history.error ? (
             <p role="alert" className="mt-4 border-y border-border py-10 text-center text-sm text-destructive">{friendlyError(history.error)}</p>
           ) : !history.data.length ? (

@@ -38,6 +38,8 @@ import {
   type TurfListing,
 } from "@/lib/bookmyturf";
 import { walletQueryOptions } from "@/lib/wallet";
+import type { CSSProperties } from "react";
+import { MobileTurfStripSkeleton, SlotGridSkeleton } from "@/components/bookmyturf/skeletons";
 
 /* ------------------------------------------------------------------ shared pieces */
 
@@ -133,7 +135,7 @@ function priceLine(listing: TurfListing): string {
 
 function Photo({ src, alt, className }: { src: string | undefined; alt: string; className: string }) {
   return src ? (
-    <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />
+    <img src={src} alt={alt} loading="lazy" className={`img-in object-cover ${className}`} />
   ) : (
     <div className={`pitch-fallback flex items-center justify-center text-lime ${className}`} role="img" aria-label={`${alt}, no photo yet`}>
       <MapPin className="size-7" aria-hidden="true" />
@@ -252,19 +254,20 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
           )}
         </div>
         {isPending ? (
-          <p className="px-5 py-10 text-center text-sm text-muted-foreground">Loading turfs…</p>
+          <MobileTurfStripSkeleton />
         ) : error ? (
           <p role="alert" className="px-5 py-10 text-center text-sm text-destructive">Could not load turfs. Pull to refresh.</p>
         ) : !shown.length ? (
           <p className="px-5 py-10 text-center text-sm text-muted-foreground">No turfs match. Try another sport or area.</p>
         ) : (
           <div className="mt-3 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3">
-            {shown.map((item) => (
+            {shown.map((item, index) => (
               <Link
                 key={item.turf.id}
+                style={{ "--i": index } as CSSProperties}
                 to="/turfs/$id"
                 params={{ id: item.turf.id }}
-                className="w-[16.5rem] shrink-0 snap-start rounded-3xl bg-card p-2.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+                className="rise press w-[16.5rem] shrink-0 snap-start rounded-3xl bg-card p-2.5 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >
                 <Photo src={item.turf.photos[0]} alt={item.turf.name} className="aspect-[1.45/1] w-full rounded-2xl" />
                 <div className="px-1.5 pb-1.5 pt-3">
@@ -553,7 +556,7 @@ export function MobileTurfFlow({ detail }: { detail: TurfDetail }) {
             </div>
 
             {slotsQuery.isPending ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">Loading slots…</p>
+              <SlotGridSkeleton />
             ) : slotsQuery.error ? (
               <p role="alert" className="py-8 text-center text-sm text-destructive">{friendlyError(slotsQuery.error)}</p>
             ) : !inPeriod.length ? (

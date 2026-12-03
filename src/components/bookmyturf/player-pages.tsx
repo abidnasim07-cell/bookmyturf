@@ -24,6 +24,8 @@ import {
   type TurfListing,
 } from "@/lib/bookmyturf";
 import { walletQueryOptions } from "@/lib/wallet";
+import type { CSSProperties } from "react";
+import { SlotGridSkeleton, TurfGridSkeleton } from "@/components/bookmyturf/skeletons";
 
 function WalletChip({ userId }: { userId: string }) {
   const { data: balance } = useQuery(walletQueryOptions(userId));
@@ -99,11 +101,11 @@ function TurfCard({ listing }: { listing: TurfListing }) {
   const { turf, sports, fromPrice, courts } = listing;
   const tags = [...sports, ...turf.amenities].slice(0, 4);
   return (
-    <Link to="/turfs/$id" params={{ id: turf.id }} className="group block h-full">
+    <Link to="/turfs/$id" params={{ id: turf.id }} className="group lift press block h-full">
       <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-card p-3 shadow-sm transition-shadow group-hover:shadow-md">
         <div className="aspect-[1.75/1] overflow-hidden rounded-xl bg-secondary">
           {turf.photos[0] ? (
-            <img src={turf.photos[0]} alt={turf.name} className="size-full object-cover" loading="lazy" />
+            <img src={turf.photos[0]} alt={turf.name} className="img-in size-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
           ) : (
             <div className="pitch-fallback flex size-full items-center justify-center text-lime" role="img" aria-label={`${turf.name}, no photo yet`}>
               <MapPin className="size-8" aria-hidden="true" />
@@ -155,7 +157,7 @@ export function TurfGrid({
   filtered: boolean;
 }) {
   if (isPending) {
-    return <p className="py-16 text-center text-sm text-muted-foreground">Loading turfs…</p>;
+    return <TurfGridSkeleton />;
   }
   if (error) {
     return <p role="alert" className="py-16 text-center text-sm text-destructive">{friendlyError(error)}</p>;
@@ -179,7 +181,11 @@ export function TurfGrid({
   }
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {listings.map((listing) => <TurfCard key={listing.turf.id} listing={listing} />)}
+      {listings.map((listing, index) => (
+        <div key={listing.turf.id} className="rise" style={{ "--i": index } as CSSProperties}>
+          <TurfCard listing={listing} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -367,7 +373,7 @@ export function TurfPublicPage({ id }: { id: string }) {
                         />
                       </div>
                       {slotsQuery.isPending ? (
-                        <p className="text-sm text-muted-foreground">Loading slots…</p>
+                        <SlotGridSkeleton columns={3} count={6} />
                       ) : slotsQuery.error ? (
                         <p role="alert" className="text-sm text-destructive">{friendlyError(slotsQuery.error)}</p>
                       ) : slotsQuery.data?.length ? (

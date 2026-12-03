@@ -243,3 +243,70 @@
     background-size: calc(100% / var(--hours)) 100%;
   }
 }
+
+/* ------------------------------------------------------------ motion
+ * Skeleton shimmer, entrance and press feedback. Everything that moves sits
+ * behind no-preference so reduced-motion users get static, instant screens. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.55), transparent);
+    animation: skeleton-sweep 1.5s ease-in-out infinite;
+  }
+  .dark .skeleton::after {
+    background: linear-gradient(90deg, transparent, oklch(1 0 0 / 0.08), transparent);
+  }
+
+  @keyframes skeleton-sweep {
+    to { transform: translateX(100%); }
+  }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* Opacity only: a transform here would re-anchor fixed bars (tab bar, CTAs) mid-fade. */
+  @keyframes page-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes img-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes route-bar {
+    0% { transform: translateX(-100%); }
+    60% { transform: translateX(-20%); }
+    100% { transform: translateX(-4%); }
+  }
+  @keyframes pop-in {
+    0% { opacity: 0; transform: scale(0.85); }
+    60% { transform: scale(1.04); }
+    100% { opacity: 1; transform: none; }
+  }
+
+  /* Staggered entrance: set style={{ "--i": index }} on each item. */
+  .rise {
+    animation: rise-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(min(var(--i, 0), 8) * 55ms);
+  }
+  .page-in { animation: page-in 0.28s ease-out both; }
+  .img-in { animation: img-in 0.4s ease-out both; }
+  .pop-in { animation: pop-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .route-bar { animation: route-bar 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Cards and tiles dip slightly under a finger or cursor press. */
+  .press { transition: transform 0.15s ease, box-shadow 0.2s ease; }
+  .press:active { transform: scale(0.98); }
+  .lift { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+  .lift:hover { transform: translateY(-3px); }
+}

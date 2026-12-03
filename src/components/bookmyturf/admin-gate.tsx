@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { FullPageSkeleton } from "@/components/bookmyturf/skeletons";
 
 type Phase =
   | { kind: "loading" }
@@ -116,8 +117,8 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   if (phase.kind === "loading") {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-mist">
-        <p className="text-sm text-muted-foreground">Checking security…</p>
+      <main className="min-h-dvh bg-mist">
+        <FullPageSkeleton label="Checking security" />
       </main>
     );
   }
