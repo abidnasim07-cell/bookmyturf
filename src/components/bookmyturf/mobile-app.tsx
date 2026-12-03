@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { LogoMark } from "@/components/bookmyturf/logo";
 import { SportArt } from "@/components/bookmyturf/sport-art";
 import {
   formatInr,
@@ -191,9 +192,7 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
       <div className="rounded-b-[2rem] bg-gradient-to-b from-lime/70 via-lime/25 to-background px-5 pb-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="mb-5 flex items-center justify-between">
           <span className="flex items-center gap-2 font-bold">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-forest text-lime">
-              <CircleDot className="size-5" aria-hidden="true" />
-            </span>
+            <LogoMark />
             BookMyTurf
           </span>
           <HomeWalletChip />

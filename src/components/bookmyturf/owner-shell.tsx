@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { CalendarDays, CircleDot, ClipboardList, LayoutDashboard, LogOut, MapPin, UserRound } from "lucide-react";
+import { CalendarDays, ClipboardList, LayoutDashboard, LogOut, MapPin, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { LogoMark } from "@/components/bookmyturf/logo";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -26,9 +27,7 @@ const OWNER_NAV = [
 function Logo({ onRail = false }: { onRail?: boolean }) {
   return (
     <Link to="/owner" className="flex items-center gap-2.5" aria-label="Owner dashboard">
-      <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-        <CircleDot className="size-5" aria-hidden="true" />
-      </span>
+      <LogoMark />
       <span className="leading-tight">
         <span className="block font-bold">BookMyTurf</span>
         {onRail && <span className="block text-xs text-rail-muted">Owner workspace</span>}

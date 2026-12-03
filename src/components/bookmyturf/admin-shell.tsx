@@ -4,6 +4,7 @@ import { LayoutDashboard, LogOut, MapPin, ClipboardList, ScrollText, ShieldCheck
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { LogoMark } from "@/components/bookmyturf/logo";
 import { Button } from "@/components/ui/button";
 import { friendlyError } from "@/lib/bookmyturf";
 
@@ -46,9 +47,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-rail text-rail-foreground md:flex">
         <div className="flex h-16 items-center gap-2.5 px-5">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-lime text-lime-foreground">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </span>
+          <LogoMark />
           <span className="leading-tight">
             <span className="block font-bold">BookMyTurf</span>
             <span className="block text-xs text-rail-muted">Admin console</span>

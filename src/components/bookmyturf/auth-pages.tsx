@@ -1,3 +1,4 @@
+import { LogoMark } from "@/components/bookmyturf/logo";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -23,7 +24,7 @@ function AuthFrame({ children, title, description }: { children: React.ReactNode
     <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-5 py-10 sm:px-8">
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
         <Link to="/" className="inline-flex items-center gap-2 font-semibold" aria-label="BookMyTurf home">
-          <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">B</span>
+          <LogoMark />
           <span>BookMyTurf</span>
         </Link>
         <h1 className="mt-7 text-3xl font-bold">{title}</h1>

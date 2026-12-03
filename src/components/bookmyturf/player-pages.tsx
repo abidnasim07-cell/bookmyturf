@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CircleDot, LogOut, MapPin, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, LogOut, MapPin, Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
+import { LogoMark } from "@/components/bookmyturf/logo";
 import { MobileTurfFlow } from "@/components/bookmyturf/mobile-app";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -50,9 +51,7 @@ export function PlayerHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <div className="flex items-center gap-4">
           <Link to="/" className="flex items-center gap-2.5" aria-label="BookMyTurf home">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-forest text-lime">
-              <CircleDot className="size-5" aria-hidden="true" />
-            </span>
+            <LogoMark />
             <span className="text-lg font-bold text-forest dark:text-foreground">BookMyTurf</span>
           </Link>
           <span className="hidden items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-medium sm:inline-flex">
