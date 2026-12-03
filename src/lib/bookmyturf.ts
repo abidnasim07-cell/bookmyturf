@@ -4,6 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
+import { compressImage } from "@/lib/images";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const INDIA_TIME_ZONE = "Asia/Kolkata";
@@ -205,7 +206,13 @@ export function friendlyError(error: unknown): string {
     return "That phone number is already linked to an account.";
   }
   if (normalized.includes("bucket") && (normalized.includes("not found") || normalized.includes("does not exist"))) {
-    return "Photo storage is not enabled yet. A workspace admin must allow public photo buckets.";
+    return "Photo storage is not set up yet, so photos could not be saved. Your turf details are saved.";
+  }
+  if (normalized.includes("maximum allowed size") || normalized.includes("payload too large")) {
+    return "That photo is too large. Choose a smaller photo.";
+  }
+  if (normalized.includes("mime type") || normalized.includes("not supported")) {
+    return "Only JPG, PNG or WebP photos can be uploaded.";
   }
   if (normalized.includes("invalid login credentials")) return "Email or password is incorrect.";
   return raw || "Something went wrong. Please try again.";
@@ -505,13 +512,15 @@ export function ownerProfileQueryOptions() {
   return queryOptions({ queryKey: ["owner-profile"] as const, queryFn: fetchOwnerProfile });
 }
 
-export async function uploadTurfPhoto(turfId: string, file: File): Promise<string> {
+export async function uploadTurfPhoto(turfId: string, original: File): Promise<string> {
   const userId = await requireUserId();
-  const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+  const file = await compressImage(original);
+  const extension = file.type === "image/webp" ? "webp" : file.type === "image/png" ? "png" : "jpg";
   const path = `${userId}/${turfId}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage.from("turf-photos").upload(path, file, {
     upsert: false,
     contentType: file.type,
+    cacheControl: "31536000",
   });
   if (error) throw error;
   return supabase.storage.from("turf-photos").getPublicUrl(path).data.publicUrl;

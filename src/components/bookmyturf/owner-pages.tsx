@@ -188,8 +188,19 @@ export function TurfFormPage({ existingTurf }: { existingTurf?: Turf }) {
   const choosePhotos = (files: FileList | null) => {
     if (!files) return;
     const remaining = Math.max(0, 8 - photos.length - newFiles.length);
-    const selected = Array.from(files).slice(0, remaining);
-    if (selected.length < files.length) toast.error("A turf can have up to eight photos.");
+    const allowed = Array.from(files).filter((file) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        toast.error(`${file.name} is not a JPG, PNG or WebP photo.`);
+        return false;
+      }
+      if (file.size > 25 * 1024 * 1024) {
+        toast.error(`${file.name} is larger than 25 MB.`);
+        return false;
+      }
+      return true;
+    });
+    const selected = allowed.slice(0, remaining);
+    if (selected.length < allowed.length) toast.error("A turf can have up to eight photos.");
     setNewFiles((current) => [...current, ...selected]);
   };
 
@@ -351,12 +362,12 @@ export function TurfFormPage({ existingTurf }: { existingTurf?: Turf }) {
             ))}
             {newFiles.map((file, index) => (
               <div key={`${file.name}-${index}`} className="flex items-center gap-3 rounded-lg border border-border p-3">
-                <ImagePlus className="size-5 text-primary" aria-hidden="true" />
+                <img src={URL.createObjectURL(file)} alt="" className="size-12 rounded-md object-cover" onLoad={(event) => URL.revokeObjectURL(event.currentTarget.src)} />
                 <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
                 <Button type="button" variant="ghost" size="icon" aria-label="Remove selected photo" onClick={() => setNewFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))}><X aria-hidden="true" /></Button>
               </div>
             ))}
-            <p className="text-xs text-muted-foreground">Photo uploads need the workspace’s public photo setting. Your turf can still be saved without photos.</p>
+            <p className="text-xs text-muted-foreground">Photos are resized on your phone before upload. Your turf can still be saved without photos.</p>
           </section>
         )}
         {message && <ErrorText>{message}</ErrorText>}
