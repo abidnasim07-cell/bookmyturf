@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, CircleDot, Clock3, LogOut, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleDot, Clock3, LogOut, MapPin, Wallet } from "lucide-react";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
 import {
@@ -34,6 +34,19 @@ import {
   type Slot,
   type TurfListing,
 } from "@/lib/bookmyturf";
+import { payBookingFromWallet, walletQueryOptions } from "@/lib/wallet";
+
+function WalletChip({ userId }: { userId: string }) {
+  const { data: balance } = useQuery(walletQueryOptions(userId));
+  return (
+    <Button asChild variant="outline" size="sm" className="gap-1.5">
+      <Link to="/wallet" aria-label={`Wallet, balance ${formatInr(balance ?? 0)}`}>
+        <Wallet aria-hidden="true" />
+        <span className="tabular">{balance === undefined ? "…" : formatInr(balance)}</span>
+      </Link>
+    </Button>
+  );
+}
 
 export function PlayerHeader() {
   const { user, role, loading, signOut } = useAuth();
@@ -70,7 +83,10 @@ export function PlayerHeader() {
               {role === "owner" ? (
                 <Button asChild variant="ghost" size="sm"><Link to="/owner">Owner workspace</Link></Button>
               ) : (
-                <Button asChild variant="ghost" size="sm"><Link to="/bookings">My bookings</Link></Button>
+                <>
+                  <Button asChild variant="ghost" size="sm"><Link to="/bookings">My bookings</Link></Button>
+                  {role === "player" && <WalletChip userId={user.id} />}
+                </>
               )}
               <Button
                 variant="outline"
@@ -439,15 +455,34 @@ export function MyBookingsPage() {
     if (stale) void queryClient.invalidateQueries({ queryKey: ["player-slots"] });
   }, [bookings, now, queryClient]);
 
+  const { user } = useAuth();
+  const { data: balance } = useQuery({ ...walletQueryOptions(user?.id ?? ""), enabled: Boolean(user) });
+  const refreshMoney = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
+      queryClient.invalidateQueries({ queryKey: ["player-slots"] }),
+      queryClient.invalidateQueries({ queryKey: ["wallet"] }),
+      queryClient.invalidateQueries({ queryKey: ["wallet-transactions"] }),
+    ]);
+
+  const pay = useMutation({
+    mutationFn: (booking: MyBooking) => payBookingFromWallet(booking.id),
+    onSuccess: async (newBalance) => {
+      toast.success(`Booking confirmed. Wallet balance is now ${formatInr(newBalance)}.`);
+      await refreshMoney();
+    },
+    onError: async (mutationError) => {
+      toast.error(friendlyError(mutationError));
+      await refreshMoney();
+    },
+  });
+
   const cancel = useMutation({
     mutationFn: (booking: MyBooking) => cancelMyBooking(booking.id),
-    onSuccess: async () => {
-      toast.success("Booking cancelled.");
+    onSuccess: async (_result, booking) => {
+      toast.success(booking.status === "confirmed" ? `Booking cancelled. ${formatInr(booking.total_amount)} is back in your wallet.` : "Booking cancelled.");
       setCancelling(null);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["my-bookings"] }),
-        queryClient.invalidateQueries({ queryKey: ["player-slots"] }),
-      ]);
+      await refreshMoney();
     },
     onError: (mutationError) => {
       toast.error(friendlyError(mutationError));
@@ -498,6 +533,25 @@ export function MyBookingsPage() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2 text-sm">
                     <p className="font-semibold">{formatInr(booking.total_amount)}</p>
+                    {activeHold && (
+                      balance !== undefined && balance < booking.total_amount ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <Button size="sm" disabled>Pay {formatInr(booking.total_amount)}</Button>
+                          <p className="max-w-44 text-right text-xs text-muted-foreground">
+                            Wallet has {formatInr(balance)}. <Link to="/wallet" className="font-medium text-primary underline">Add money</Link>
+                          </p>
+                        </div>
+                      ) : (
+                        <Button
+                          size="sm"
+                          className="bg-forest text-forest-foreground hover:bg-forest/90"
+                          disabled={pay.isPending}
+                          onClick={() => pay.mutate(booking)}
+                        >
+                          {pay.isPending && pay.variables?.id === booking.id ? "Paying…" : `Pay ${formatInr(booking.total_amount)} from wallet`}
+                        </Button>
+                      )
+                    )}
                     {cancellable && (
                       <Button variant="outline" size="sm" onClick={() => setCancelling(booking)}>Cancel</Button>
                     )}
@@ -514,7 +568,9 @@ export function MyBookingsPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Cancel this booking?</AlertDialogTitle>
             <AlertDialogDescription>
-              {cancelling ? `${cancelling.turfName} · ${formatKolkataDate(cancelling.start_at)} · ${formatKolkataTime(cancelling.start_at)}. The slot will open up for other players.` : ""}
+              {cancelling
+                ? `${cancelling.turfName} · ${formatKolkataDate(cancelling.start_at)} · ${formatKolkataTime(cancelling.start_at)}. The slot will open up for other players.${cancelling.status === "confirmed" ? ` ${formatInr(cancelling.total_amount)} will be refunded to your wallet.` : ""}`
+                : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

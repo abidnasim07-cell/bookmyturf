@@ -189,6 +189,11 @@ export function friendlyError(error: unknown): string {
   if (raw.includes("SLOT_TAKEN")) return "Someone just took this slot. The calendar has been refreshed.";
   if (raw.includes("INVALID_SLOT")) return "That time is no longer valid. Choose another slot.";
   if (raw.includes("TOO_MANY_HOLDS")) return "You already have 3 slots on hold. Cancel one in My bookings or wait for it to expire.";
+  if (raw.includes("INSUFFICIENT_BALANCE")) return "Your wallet balance is too low for this. Add money to your wallet and try again.";
+  if (raw.includes("HOLD_EXPIRED")) return "This hold has expired, so the slot was released. Pick the slot again.";
+  if (raw.includes("INVALID_AMOUNT")) return "Enter an amount between ₹1 and ₹50,000.";
+  if (raw.includes("REFERENCE_REQUIRED")) return "Enter the payment reference (at least 3 characters).";
+  if (raw.includes("DUPLICATE_REFERENCE")) return "This payment reference was already used for a top-up.";
   if (raw.includes("REASON_REQUIRED")) return "Add a short reason (at least 3 characters).";
   if (raw.includes("NOT_FOUND")) return "That record no longer exists. Refresh and try again.";
   if (raw.includes("NOT_YOUR_COURT")) return "You do not have access to this court.";

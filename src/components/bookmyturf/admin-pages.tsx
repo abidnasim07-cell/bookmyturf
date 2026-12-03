@@ -173,8 +173,8 @@ export function AdminOverviewPage() {
       <div className="grid grid-cols-2 divide-x divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-4">
         <Figure label="Live turfs" value={data.turfs.approved ?? 0} />
         <Figure label="Waiting for review" value={pending} />
-        <Figure label="Owners" value={data.owners} />
-        <Figure label="Players" value={data.players} />
+        <Figure label="Owners and players" value={`${data.owners} · ${data.players}`} />
+        <Figure label="Money in wallets" value={formatInr(Number(data.wallet_balance_total))} hint="Owed to players" />
         <Figure label="Bookings today" value={data.bookings_today} hint="Held and confirmed" />
         <Figure label="Upcoming confirmed" value={data.upcoming_confirmed} />
         <Figure label="Slots on hold now" value={data.active_holds} />
@@ -453,6 +453,8 @@ export function AdminUsersPage() {
 const ACTION_LABEL: Record<string, string> = {
   turf_status: "Turf status changed",
   booking_cancel: "Booking cancelled",
+  wallet_topup: "Money added to a wallet",
+  wallet_adjust: "Wallet balance corrected",
 };
 
 function describeDetails(details: unknown): string {
@@ -461,6 +463,9 @@ function describeDetails(details: unknown): string {
   const parts: string[] = [];
   if (item["from"] && item["to"]) parts.push(`${String(item["from"])} → ${String(item["to"])}`);
   else if (item["from"]) parts.push(`was ${String(item["from"])}`);
+  if (typeof item["amount"] === "number") parts.push(`${item["amount"] < 0 ? "−" : ""}${formatInr(Math.abs(item["amount"]))}`);
+  if (item["reference"]) parts.push(`Ref ${String(item["reference"])}`);
+  if (typeof item["refunded"] === "number" && item["refunded"] > 0) parts.push(`Refunded ${formatInr(item["refunded"])}`);
   const note = item["note"] ?? item["reason"];
   if (note) parts.push(`“${String(note)}”`);
   return parts.join(" · ");

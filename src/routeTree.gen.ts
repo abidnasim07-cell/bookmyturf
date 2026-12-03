@@ -15,11 +15,13 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BookingsRouteImport } from './routes/bookings'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
 import { Route as AdminBookingsRouteImport } from './routes/admin.bookings'
 import { Route as AdminTurfsRouteImport } from './routes/admin.turfs'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminWalletsRouteImport } from './routes/admin.wallets'
 import { Route as TurfsIdRouteImport } from './routes/turfs.$id'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated.owner.index'
 import { Route as AuthenticatedOwnerBookingsRouteImport } from './routes/_authenticated.owner.bookings'
@@ -60,6 +62,11 @@ const SignupRoute = SignupRouteImport.update({
   path: '/signup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -83,6 +90,11 @@ const AdminTurfsRoute = AdminTurfsRouteImport.update({
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminWalletsRoute = AdminWalletsRouteImport.update({
+  id: '/wallets',
+  path: '/wallets',
   getParentRoute: () => AdminRoute,
 } as any)
 const TurfsIdRoute = TurfsIdRouteImport.update({
@@ -150,10 +162,12 @@ export interface FileRoutesByFullPath {
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/wallet': typeof WalletRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/turfs': typeof AdminTurfsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -171,10 +185,12 @@ export interface FileRoutesByTo {
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/wallet': typeof WalletRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/turfs': typeof AdminTurfsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin': typeof AdminIndexRoute
   '/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -195,10 +211,12 @@ export interface FileRoutesById {
   '/bookings': typeof BookingsRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
+  '/wallet': typeof WalletRoute
   '/admin/activity': typeof AdminActivityRoute
   '/admin/bookings': typeof AdminBookingsRoute
   '/admin/turfs': typeof AdminTurfsRoute
   '/admin/users': typeof AdminUsersRoute
+  '/admin/wallets': typeof AdminWalletsRoute
   '/turfs/$id': typeof TurfsIdRoute
   '/admin/': typeof AdminIndexRoute
   '/_authenticated/owner/bookings': typeof AuthenticatedOwnerBookingsRoute
@@ -219,10 +237,12 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/wallet'
     | '/admin/activity'
     | '/admin/bookings'
     | '/admin/turfs'
     | '/admin/users'
+    | '/admin/wallets'
     | '/turfs/$id'
     | '/admin/'
     | '/owner/bookings'
@@ -240,10 +260,12 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/wallet'
     | '/admin/activity'
     | '/admin/bookings'
     | '/admin/turfs'
     | '/admin/users'
+    | '/admin/wallets'
     | '/turfs/$id'
     | '/admin'
     | '/owner/bookings'
@@ -263,10 +285,12 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/login'
     | '/signup'
+    | '/wallet'
     | '/admin/activity'
     | '/admin/bookings'
     | '/admin/turfs'
     | '/admin/users'
+    | '/admin/wallets'
     | '/turfs/$id'
     | '/admin/'
     | '/_authenticated/owner/bookings'
@@ -287,6 +311,7 @@ export interface RootRouteChildren {
   BookingsRoute: typeof BookingsRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  WalletRoute: typeof WalletRoute
   TurfsIdRoute: typeof TurfsIdRoute
 }
 
@@ -334,6 +359,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -367,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/users'
       fullPath: '/admin/users'
       preLoaderRoute: typeof AdminUsersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/wallets': {
+      id: '/admin/wallets'
+      path: '/wallets'
+      fullPath: '/admin/wallets'
+      preLoaderRoute: typeof AdminWalletsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/turfs/$id': {
@@ -475,6 +514,7 @@ interface AdminRouteChildren {
   AdminBookingsRoute: typeof AdminBookingsRoute
   AdminTurfsRoute: typeof AdminTurfsRoute
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminWalletsRoute: typeof AdminWalletsRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -483,6 +523,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBookingsRoute: AdminBookingsRoute,
   AdminTurfsRoute: AdminTurfsRoute,
   AdminUsersRoute: AdminUsersRoute,
+  AdminWalletsRoute: AdminWalletsRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
@@ -495,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   BookingsRoute: BookingsRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  WalletRoute: WalletRoute,
   TurfsIdRoute: TurfsIdRoute,
 }
 export const routeTree = rootRouteImport

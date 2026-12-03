@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, MapPin, ClipboardList, ScrollText, ShieldCheck, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, MapPin, ClipboardList, ScrollText, ShieldCheck, Users, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/bookmyturf/auth-provider";
@@ -14,6 +14,7 @@ const ADMIN_NAV = [
   { to: "/admin/turfs", label: "Turfs", exact: false, icon: MapPin },
   { to: "/admin/bookings", label: "Bookings", exact: false, icon: ClipboardList },
   { to: "/admin/users", label: "Users", exact: false, icon: Users },
+  { to: "/admin/wallets", label: "Wallets", exact: false, icon: Wallet },
   { to: "/admin/activity", label: "Activity", exact: false, icon: ScrollText },
 ] as const;
 
@@ -101,7 +102,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       <nav
         aria-label="Admin sections"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {ADMIN_NAV.map((item) => {
           const Icon = item.icon;

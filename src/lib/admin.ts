@@ -10,6 +10,8 @@ export type AdminTurf = Fn["admin_list_turfs"]["Returns"][number];
 export type AdminBooking = Fn["admin_list_bookings"]["Returns"][number];
 export type AdminUser = Fn["admin_list_users"]["Returns"][number];
 export type AdminAuditEntry = Fn["admin_audit_list"]["Returns"][number];
+export type AdminWallet = Fn["admin_list_wallets"]["Returns"][number];
+export type AdminWalletEntry = Fn["admin_wallet_history"]["Returns"][number];
 export type TurfStatus = Database["public"]["Enums"]["turf_status"];
 
 export type AdminOverview = {
@@ -20,6 +22,7 @@ export type AdminOverview = {
   upcoming_confirmed: number;
   active_holds: number;
   booked_value_30d: number;
+  wallet_balance_total: number;
 };
 
 /**
@@ -71,6 +74,40 @@ export async function fetchAdminAudit(): Promise<AdminAuditEntry[]> {
   if (error) throw new Error(friendlyError(error));
   return data ?? [];
 }
+
+export async function fetchAdminWallets(search: string): Promise<AdminWallet[]> {
+  const { data, error } = await supabase.rpc("admin_list_wallets", search.trim() ? { p_search: search.trim() } : {});
+  if (error) throw new Error(friendlyError(error));
+  return data ?? [];
+}
+
+export async function fetchAdminWalletHistory(user: string): Promise<AdminWalletEntry[]> {
+  const { data, error } = await supabase.rpc("admin_wallet_history", { p_user: user, p_limit: 100 });
+  if (error) throw new Error(friendlyError(error));
+  return data ?? [];
+}
+
+/** Adds money after the admin has received the payment. The reference must be unique per top-up. */
+export async function topUpWallet(user: string, amount: number, reference: string, note: string): Promise<number> {
+  const args: Fn["admin_wallet_topup"]["Args"] = { p_user: user, p_amount: amount, p_reference: reference };
+  if (note) args.p_note = note;
+  const { data, error } = await supabase.rpc("admin_wallet_topup", args);
+  if (error) throw new Error(friendlyError(error));
+  return Number(data);
+}
+
+/** Positive adds, negative deducts. Used only to fix mistakes; always needs a reason. */
+export async function adjustWallet(user: string, amount: number, reason: string): Promise<number> {
+  const { data, error } = await supabase.rpc("admin_wallet_adjust", { p_user: user, p_amount: amount, p_note: reason });
+  if (error) throw new Error(friendlyError(error));
+  return Number(data);
+}
+
+export const adminWalletsQueryOptions = (search: string) =>
+  queryOptions({ queryKey: ["admin", "wallets", search] as const, queryFn: () => fetchAdminWallets(search) });
+
+export const adminWalletHistoryQueryOptions = (user: string) =>
+  queryOptions({ queryKey: ["admin", "wallet-history", user] as const, queryFn: () => fetchAdminWalletHistory(user) });
 
 export const adminOverviewQueryOptions = () =>
   queryOptions({ queryKey: ["admin", "overview"] as const, queryFn: fetchAdminOverview, staleTime: 15_000 });
