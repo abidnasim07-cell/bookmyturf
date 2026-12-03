@@ -20,7 +20,7 @@ export function WalletPage() {
   const history = useQuery({ ...walletTransactionsQueryOptions(userId), enabled: Boolean(user) });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 pb-28 sm:px-8 md:pb-8">
         <section aria-labelledby="wallet-title" className="rounded-3xl bg-forest p-6 text-forest-foreground sm:p-8">
@@ -52,7 +52,7 @@ export function WalletPage() {
             <div className="mt-4 border-y border-border py-12 text-center">
               <p className="font-semibold">No wallet activity yet</p>
               <p className="mt-1 text-sm text-muted-foreground">Money you add, spend and get back will show up here.</p>
-              <Link to="/" hash="turfs" className="mt-3 inline-block text-sm font-medium text-primary underline">Find a turf</Link>
+              <Link to="/" hash="turfs" className="mt-1 inline-block py-2 text-sm font-medium text-primary underline">Find a turf</Link>
             </div>
           ) : (
             <ul className="mt-4 divide-y divide-border border-y border-border">

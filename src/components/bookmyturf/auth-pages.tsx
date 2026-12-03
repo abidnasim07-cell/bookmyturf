@@ -121,7 +121,7 @@ export function SignupPage() {
         </Button>
       </form>
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        Already have an account? <Link to="/login" className="font-semibold text-primary">Log in</Link>
+        Already have an account? <Link to="/login" className="inline-block py-2 font-semibold text-primary">Log in</Link>
       </p>
     </AuthFrame>
   );
@@ -188,7 +188,7 @@ export function LoginPage() {
         </Button>
       </form>
       <p className="mt-5 text-center text-sm text-muted-foreground">
-        New to BookMyTurf? <Link to="/signup" className="font-semibold text-primary">Create an account</Link>
+        New to BookMyTurf? <Link to="/signup" className="inline-block py-2 font-semibold text-primary">Create an account</Link>
       </p>
     </AuthFrame>
   );

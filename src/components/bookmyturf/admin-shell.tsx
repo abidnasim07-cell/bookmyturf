@@ -43,7 +43,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [signOut]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-rail text-rail-foreground md:flex">
         <div className="flex h-16 items-center gap-2.5 px-5">
           <span className="flex size-9 items-center justify-center rounded-xl bg-lime text-lime-foreground">

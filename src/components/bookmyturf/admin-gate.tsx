@@ -18,7 +18,7 @@ type Phase =
 
 function Frame({ title, description, children }: { title: string; description: string; children: ReactNode }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-mist px-5 py-10">
+    <main className="flex min-h-dvh items-center justify-center bg-mist px-5 py-10">
       <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
         <span className="flex size-11 items-center justify-center rounded-xl bg-forest text-lime">
           <ShieldCheck className="size-6" aria-hidden="true" />
@@ -116,7 +116,7 @@ export function AdminGate({ children }: { children: ReactNode }) {
 
   if (phase.kind === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-mist">
+      <main className="flex min-h-dvh items-center justify-center bg-mist">
         <p className="text-sm text-muted-foreground">Checking security…</p>
       </main>
     );

@@ -42,7 +42,7 @@ export function OwnerShell({ children }: { children: ReactNode }) {
   const handleSignOut = () => void signOut().catch((error: unknown) => toast.error(friendlyError(error)));
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-rail text-rail-foreground md:flex">
         <div className="flex h-16 items-center px-5">
           <Logo onRail />

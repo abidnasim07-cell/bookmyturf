@@ -177,7 +177,7 @@ export function MyBookingsPage() {
   const count = (id: Tab) => byTab(id).length;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-3xl space-y-6 px-5 py-8 pb-28 sm:px-8 md:pb-8">
         <h1 className="text-3xl font-bold">My bookings</h1>
@@ -290,7 +290,7 @@ export function TicketPage({ bookingId }: { bookingId: string }) {
   const cancellable = state === "upcoming";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-xl space-y-5 px-5 py-6 pb-28 sm:px-8 md:pb-6">
         <Link to="/bookings" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground">

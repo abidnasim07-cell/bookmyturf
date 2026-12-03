@@ -86,7 +86,7 @@ function Index() {
         area={mobileArea}
         onArea={setMobileArea}
       />
-      <div className="hidden min-h-screen bg-background text-foreground md:block">
+      <div className="hidden min-h-dvh bg-background text-foreground md:block">
       <PlayerHeader />
 
       <main>

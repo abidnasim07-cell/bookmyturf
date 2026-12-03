@@ -192,10 +192,26 @@
     border-color: var(--color-border);
   }
 
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    /* Stops the pull-to-refresh bounce from fighting the app-style screens. */
+    overscroll-behavior-y: none;
+  }
+
+  /* Taps respond at once (no 300ms delay) and show no grey flash on phones. */
+  a,
+  button,
+  [role="tab"],
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 

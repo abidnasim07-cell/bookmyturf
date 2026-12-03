@@ -143,7 +143,7 @@ function HomeWalletChip() {
   }
   if (role !== "player") return null;
   return (
-    <Link to="/wallet" className="flex items-center gap-2 rounded-full bg-card px-3.5 py-2 text-sm font-semibold shadow-sm">
+    <Link to="/wallet" className="flex min-h-11 items-center gap-2 rounded-full bg-card px-3.5 text-sm font-semibold shadow-sm">
       <Wallet className="size-4" aria-hidden="true" />
       <span className="tabular">{balance === undefined ? "…" : formatInr(balance)}</span>
     </Link>
@@ -163,7 +163,7 @@ export function MobileHome({ listings, isPending, error, search, onSearch, sport
   );
 
   return (
-    <div className="min-h-screen bg-background pb-28 text-foreground md:hidden">
+    <div className="min-h-dvh bg-background pb-28 text-foreground md:hidden">
       <div className="rounded-b-[2rem] bg-gradient-to-b from-lime/70 via-lime/25 to-background px-5 pb-6 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <div className="mb-5 flex items-center justify-between">
           <span className="flex items-center gap-2 font-bold">
@@ -400,7 +400,7 @@ export function MobileTurfFlow({ detail }: { detail: TurfDetail }) {
   if (step === "details") {
     const facilities = turf.amenities;
     return (
-      <div className="min-h-screen bg-background pb-32 text-foreground">
+      <div className="min-h-dvh bg-background pb-32 text-foreground">
         <TopBar title="Turf Details" backTo="/" />
         <main className="space-y-5 px-5">
           {turf.photos.length > 1 ? (
@@ -465,7 +465,7 @@ export function MobileTurfFlow({ detail }: { detail: TurfDetail }) {
   }
 
   return (
-    <div className="min-h-screen bg-background pb-32 text-foreground">
+    <div className="min-h-dvh bg-background pb-32 text-foreground">
       <TopBar title="Book Your Slot" onBack={() => setStep("details")} />
       <main className="space-y-5 px-5">
         <div role="group" aria-label="Pick a date" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">

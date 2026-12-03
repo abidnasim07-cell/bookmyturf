@@ -87,7 +87,7 @@ export function CheckoutPage({ bookingId }: { bookingId: string }) {
   const enough = balance !== undefined && balance >= total;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <PlayerHeader />
       <main className="mx-auto max-w-xl space-y-6 px-5 py-8 sm:px-8">
         {booking?.turfId && booking.status === "held" && (

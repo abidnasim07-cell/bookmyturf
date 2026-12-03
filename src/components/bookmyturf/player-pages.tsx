@@ -72,7 +72,7 @@ export function PlayerHeader() {
                 <Button asChild variant="ghost" size="sm"><Link to="/owner">Owner workspace</Link></Button>
               ) : (
                 <>
-                  <Button asChild variant="ghost" size="sm"><Link to="/bookings">My bookings</Link></Button>
+                  <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex"><Link to="/bookings">My bookings</Link></Button>
                   {role === "player" && <WalletChip userId={user.id} />}
                 </>
               )}
@@ -246,7 +246,7 @@ export function TurfPublicPage({ id }: { id: string }) {
 
   if (!detail) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-dvh bg-background text-foreground">
         <PlayerHeader />
         <main className="mx-auto max-w-3xl px-5 py-16 text-center">
           <h1 className="text-2xl font-bold">Turf not found</h1>
@@ -261,7 +261,7 @@ export function TurfPublicPage({ id }: { id: string }) {
   const lowestPrice = court?.pricingRules.length ? Math.min(...court.pricingRules.map((rule) => rule.price_per_slot)) : null;
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-dvh bg-background text-foreground">
       <div className="md:hidden">
         <MobileTurfFlow detail={detail} />
       </div>
