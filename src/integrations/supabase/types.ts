@@ -438,6 +438,88 @@ export type Database = {
         }
         Relationships: []
       }
+      wallet_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          booking_id: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          note: string | null
+          reference: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          balance_after: number
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          note?: string | null
+          reference?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          booking_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          note?: string | null
+          reference?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_transactions_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wallet_transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          balance: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          balance?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallets_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -510,6 +592,17 @@ export type Database = {
           turf_count: number
         }[]
       }
+      admin_list_wallets: {
+        Args: { p_search?: string }
+        Returns: {
+          balance: number
+          email: string
+          full_name: string
+          id: string
+          last_topup_at: string
+          phone: string
+        }[]
+      }
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json }
       admin_set_turf_status: {
         Args: {
@@ -518,6 +611,32 @@ export type Database = {
           p_turf: string
         }
         Returns: undefined
+      }
+      admin_wallet_adjust: {
+        Args: { p_amount: number; p_note: string; p_user: string }
+        Returns: number
+      }
+      admin_wallet_history: {
+        Args: { p_limit?: number; p_user: string }
+        Returns: {
+          amount: number
+          balance_after: number
+          booking_id: string
+          created_at: string
+          id: string
+          kind: string
+          note: string
+          reference: string
+        }[]
+      }
+      admin_wallet_topup: {
+        Args: {
+          p_amount: number
+          p_note?: string
+          p_reference: string
+          p_user: string
+        }
+        Returns: number
       }
       assign_initial_role: {
         Args: { p_role: Database["public"]["Enums"]["user_role"] }
@@ -572,6 +691,7 @@ export type Database = {
         Returns: string
       }
       owner_release_block: { Args: { p_booking: string }; Returns: undefined }
+      pay_booking_from_wallet: { Args: { p_booking: string }; Returns: number }
       slot_price: {
         Args: { p_court: string; p_end: string; p_start: string }
         Returns: number
